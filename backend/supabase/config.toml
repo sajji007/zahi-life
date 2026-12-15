@@ -1,0 +1,13 @@
+# Local Supabase settings for Zahi Life. Project ref and secrets are not stored here.
+[auth]
+enable_signup = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[functions.verify-purchase]
+verify_jwt = true
+
+[functions.ai-proxy]
+verify_jwt = true

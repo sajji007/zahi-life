@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "description": "Feature flags shared by the mobile app, the admin panel and the backend. The remote document the app reads is a flat JSON object of flag key to boolean. Unknown keys and non-boolean values are ignored by the app. Remote config never carries code.",
+  "flags": [
+    { "key": "finance", "default": true, "label": "Money", "group": "core" },
+    { "key": "tasks", "default": true, "label": "Tasks", "group": "core" },
+    { "key": "shopping", "default": true, "label": "Shopping", "group": "core" },
+    { "key": "notes", "default": true, "label": "Notes & diary", "group": "core" },
+    { "key": "reminders", "default": true, "label": "Reminders", "group": "core" },
+    { "key": "geofencing", "default": true, "label": "Location reminders", "group": "core" },
+    { "key": "basicWellness", "default": true, "label": "Wellness (water, steps, sleep, medicine times)", "group": "core" },
+    { "key": "habits", "default": true, "label": "Habits & goals", "group": "core" },
+    { "key": "records", "default": true, "label": "Family, home & vehicles", "group": "core" },
+    { "key": "documents", "default": true, "label": "Document locker", "group": "core" },
+    { "key": "tools", "default": true, "label": "Tools", "group": "core" },
+    { "key": "backup", "default": true, "label": "Backup & restore", "group": "core" },
+    { "key": "medicalRecords", "default": false, "label": "Medical records", "group": "sensitive" },
+    { "key": "cloudSync", "default": false, "label": "Cloud sync", "group": "cloud" },
+    { "key": "familySync", "default": false, "label": "Family sharing", "group": "cloud" },
+    { "key": "externalAI", "default": false, "label": "Online help for voice commands (AI proxy)", "group": "cloud" },
+    { "key": "ads", "default": false, "label": "Ads (test units until configured)", "group": "monetization" },
+    { "key": "billing", "default": false, "label": "Paid plans (Google Play Billing)", "group": "monetization" }
+  ],
+  "locked": [
+    { "key": "passwordVault", "value": false, "reason": "Stays off until a dedicated security review is completed. Not remotely switchable." }
+  ]
+}

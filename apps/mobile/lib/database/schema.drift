@@ -1,0 +1,557 @@
+-- Zahi Life local database schema (SQLite via Drift). Version 1.
+-- Conventions: UUID text ids, DATETIME = unix seconds, money = integer minor units (paisa/cents).
+
+CREATE TABLE profiles (
+  id TEXT NOT NULL PRIMARY KEY,
+  display_name TEXT,
+  mode TEXT NOT NULL DEFAULT 'personal' CHECK (mode IN ('personal','student','family','business','senior','travel','custom')),
+  country_code TEXT NOT NULL DEFAULT 'PK',
+  currency_code TEXT NOT NULL DEFAULT 'PKR',
+  language_code TEXT NOT NULL DEFAULT 'en',
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS ProfileRow;
+
+CREATE TABLE settings (
+  "key" TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS SettingRow;
+
+CREATE TABLE module_preferences (
+  module_key TEXT NOT NULL PRIMARY KEY,
+  enabled BOOLEAN NOT NULL DEFAULT 1,
+  position INTEGER NOT NULL DEFAULT 0,
+  dashboard_visible BOOLEAN NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL
+) AS ModulePrefRow;
+
+CREATE TABLE family_members (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  relation TEXT,
+  birth_date DATETIME,
+  note TEXT,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS FamilyMemberRow;
+
+CREATE TABLE task_categories (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  color INTEGER,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS TaskCategoryRow;
+
+CREATE TABLE tasks (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  notes TEXT,
+  category_id TEXT REFERENCES task_categories(id) ON DELETE SET NULL,
+  parent_id TEXT REFERENCES tasks(id) ON DELETE CASCADE,
+  family_member_id TEXT REFERENCES family_members(id) ON DELETE SET NULL,
+  priority INTEGER NOT NULL DEFAULT 1 CHECK (priority BETWEEN 0 AND 3),
+  due_at DATETIME,
+  recurrence TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','done')),
+  completed_at DATETIME,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS TaskRow;
+CREATE INDEX idx_tasks_due ON tasks (status, due_at);
+CREATE INDEX idx_tasks_parent ON tasks (parent_id);
+
+CREATE TABLE reminders (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  notes TEXT,
+  kind TEXT NOT NULL DEFAULT 'general' CHECK (kind IN ('general','medication','bill','appointment','habit','document','vehicle','home','task')),
+  linked_entity TEXT,
+  linked_id TEXT,
+  start_at DATETIME NOT NULL,
+  recurrence TEXT,
+  alert_offsets TEXT NOT NULL DEFAULT '[0]',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','completed','archived')),
+  next_occurrence_at DATETIME,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS ReminderRow;
+CREATE INDEX idx_reminders_next ON reminders (status, next_occurrence_at);
+
+CREATE TABLE reminder_occurrences (
+  id TEXT NOT NULL PRIMARY KEY,
+  reminder_id TEXT NOT NULL REFERENCES reminders(id) ON DELETE CASCADE,
+  scheduled_at DATETIME NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','snoozed','skipped','missed','taken','paid')),
+  acted_at DATETIME,
+  snooze_until DATETIME,
+  created_at DATETIME NOT NULL,
+  UNIQUE (reminder_id, scheduled_at)
+) AS ReminderOccurrenceRow;
+
+CREATE TABLE saved_places (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  kind TEXT NOT NULL DEFAULT 'custom' CHECK (kind IN ('home','office','school','market','hospital','pharmacy','custom')),
+  latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+  longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+  radius_m INTEGER NOT NULL DEFAULT 200 CHECK (radius_m BETWEEN 100 AND 5000),
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS SavedPlaceRow;
+
+CREATE TABLE shopping_lists (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  place_id TEXT REFERENCES saved_places(id) ON DELETE SET NULL,
+  is_template BOOLEAN NOT NULL DEFAULT 0,
+  recurrence TEXT,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS ShoppingListRow;
+
+CREATE TABLE geofences (
+  id TEXT NOT NULL PRIMARY KEY,
+  place_id TEXT NOT NULL REFERENCES saved_places(id) ON DELETE CASCADE,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  message TEXT,
+  transition TEXT NOT NULL CHECK (transition IN ('enter','exit','dwell')),
+  dwell_minutes INTEGER NOT NULL DEFAULT 5,
+  window_start_min INTEGER CHECK (window_start_min BETWEEN 0 AND 1439),
+  window_end_min INTEGER CHECK (window_end_min BETWEEN 0 AND 1439),
+  days_mask INTEGER NOT NULL DEFAULT 127 CHECK (days_mask BETWEEN 1 AND 127),
+  one_time BOOLEAN NOT NULL DEFAULT 0,
+  active BOOLEAN NOT NULL DEFAULT 1,
+  cooldown_minutes INTEGER NOT NULL DEFAULT 30 CHECK (cooldown_minutes >= 0),
+  shopping_list_id TEXT REFERENCES shopping_lists(id) ON DELETE SET NULL,
+  last_triggered_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS GeofenceRow;
+
+CREATE TABLE geofence_events (
+  id TEXT NOT NULL PRIMARY KEY,
+  geofence_id TEXT NOT NULL REFERENCES geofences(id) ON DELETE CASCADE,
+  transition TEXT NOT NULL,
+  occurred_at DATETIME NOT NULL,
+  delivered BOOLEAN NOT NULL DEFAULT 0,
+  reason TEXT
+) AS GeofenceEventRow;
+CREATE INDEX idx_geofence_events ON geofence_events (geofence_id, occurred_at);
+
+CREATE TABLE financial_accounts (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  kind TEXT NOT NULL DEFAULT 'cash' CHECK (kind IN ('cash','bank','wallet','card','other')),
+  currency TEXT NOT NULL,
+  opening_balance_minor INTEGER NOT NULL DEFAULT 0,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS AccountRow;
+
+CREATE TABLE transaction_categories (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('expense','income')),
+  icon TEXT,
+  is_system BOOLEAN NOT NULL DEFAULT 0,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE (name, kind)
+) AS TxnCategoryRow;
+
+CREATE TABLE transactions (
+  id TEXT NOT NULL PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES financial_accounts(id) ON DELETE RESTRICT,
+  category_id TEXT REFERENCES transaction_categories(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('expense','income')),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  currency TEXT NOT NULL,
+  occurred_at DATETIME NOT NULL,
+  note TEXT,
+  payee TEXT,
+  source TEXT NOT NULL DEFAULT 'manual',
+  source_ref TEXT,
+  is_charity BOOLEAN NOT NULL DEFAULT 0,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS TxnRow;
+CREATE INDEX idx_txn_date ON transactions (occurred_at);
+CREATE INDEX idx_txn_category ON transactions (category_id);
+CREATE UNIQUE INDEX uq_txn_source ON transactions (source, source_ref) WHERE source_ref IS NOT NULL AND deleted_at IS NULL;
+
+CREATE TABLE budgets (
+  id TEXT NOT NULL PRIMARY KEY,
+  category_id TEXT REFERENCES transaction_categories(id) ON DELETE CASCADE,
+  month TEXT NOT NULL CHECK (length(month) = 7),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS BudgetRow;
+CREATE UNIQUE INDEX uq_budget ON budgets (ifnull(category_id, ''), month);
+
+CREATE TABLE debts (
+  id TEXT NOT NULL PRIMARY KEY,
+  person_name TEXT NOT NULL CHECK (length(trim(person_name)) > 0),
+  direction TEXT NOT NULL CHECK (direction IN ('payable','receivable')),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  currency TEXT NOT NULL,
+  due_at DATETIME,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','settled')),
+  settled_at DATETIME,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS DebtRow;
+
+CREATE TABLE installments (
+  id TEXT NOT NULL PRIMARY KEY,
+  debt_id TEXT NOT NULL REFERENCES debts(id) ON DELETE CASCADE,
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  paid_at DATETIME NOT NULL,
+  note TEXT,
+  created_at DATETIME NOT NULL
+) AS InstallmentRow;
+
+CREATE TABLE savings_goals (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  target_minor INTEGER NOT NULL CHECK (target_minor > 0),
+  saved_minor INTEGER NOT NULL DEFAULT 0 CHECK (saved_minor >= 0),
+  target_date DATETIME,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','reached','archived')),
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS SavingsGoalRow;
+
+CREATE TABLE bills (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  currency TEXT NOT NULL,
+  due_at DATETIME NOT NULL,
+  recurrence TEXT,
+  category_id TEXT REFERENCES transaction_categories(id) ON DELETE SET NULL,
+  status TEXT NOT NULL DEFAULT 'unpaid' CHECK (status IN ('unpaid','paid')),
+  paid_at DATETIME,
+  transaction_id TEXT REFERENCES transactions(id) ON DELETE SET NULL,
+  reminder_id TEXT REFERENCES reminders(id) ON DELETE SET NULL,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS BillRow;
+CREATE INDEX idx_bills_due ON bills (status, due_at);
+
+CREATE TABLE subscriptions (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  currency TEXT NOT NULL,
+  billing_cycle TEXT NOT NULL CHECK (billing_cycle IN ('weekly','monthly','yearly')),
+  next_charge_at DATETIME,
+  active BOOLEAN NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS SubscriptionRow;
+
+CREATE TABLE shopping_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  list_id TEXT NOT NULL REFERENCES shopping_lists(id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  quantity REAL NOT NULL DEFAULT 1 CHECK (quantity > 0),
+  unit TEXT,
+  estimated_minor INTEGER CHECK (estimated_minor >= 0),
+  actual_minor INTEGER CHECK (actual_minor >= 0),
+  category TEXT,
+  priority INTEGER NOT NULL DEFAULT 1 CHECK (priority BETWEEN 0 AND 3),
+  purchased BOOLEAN NOT NULL DEFAULT 0,
+  purchased_at DATETIME,
+  transaction_id TEXT REFERENCES transactions(id) ON DELETE SET NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS ShoppingItemRow;
+CREATE INDEX idx_shopping_items_list ON shopping_items (list_id, purchased);
+
+CREATE TABLE notes (
+  id TEXT NOT NULL PRIMARY KEY,
+  folder TEXT,
+  title TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'text' CHECK (kind IN ('text','checklist')),
+  tags TEXT NOT NULL DEFAULT '',
+  pinned BOOLEAN NOT NULL DEFAULT 0,
+  favorite BOOLEAN NOT NULL DEFAULT 0,
+  locked BOOLEAN NOT NULL DEFAULT 0,
+  attachments TEXT NOT NULL DEFAULT '[]',
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS NoteRow;
+
+CREATE TABLE diary_entries (
+  id TEXT NOT NULL PRIMARY KEY,
+  entry_date DATETIME NOT NULL,
+  title TEXT,
+  body TEXT NOT NULL,
+  mood TEXT,
+  locked BOOLEAN NOT NULL DEFAULT 1,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS DiaryEntryRow;
+
+CREATE TABLE habits (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  frequency TEXT NOT NULL DEFAULT 'daily' CHECK (frequency IN ('daily','weekly')),
+  target_per_period INTEGER NOT NULL DEFAULT 1 CHECK (target_per_period > 0),
+  reminder_time_min INTEGER CHECK (reminder_time_min BETWEEN 0 AND 1439),
+  streaks_enabled BOOLEAN NOT NULL DEFAULT 1,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS HabitRow;
+
+CREATE TABLE habit_logs (
+  id TEXT NOT NULL PRIMARY KEY,
+  habit_id TEXT NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  log_date TEXT NOT NULL CHECK (length(log_date) = 10),
+  count INTEGER NOT NULL DEFAULT 1 CHECK (count >= 0),
+  created_at DATETIME NOT NULL,
+  UNIQUE (habit_id, log_date)
+) AS HabitLogRow;
+
+CREATE TABLE goals (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  description TEXT,
+  target_date DATETIME,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','achieved','archived')),
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS GoalRow;
+
+CREATE TABLE milestones (
+  id TEXT NOT NULL PRIMARY KEY,
+  goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  done BOOLEAN NOT NULL DEFAULT 0,
+  done_at DATETIME,
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS MilestoneRow;
+
+CREATE TABLE water_logs (
+  id TEXT NOT NULL PRIMARY KEY,
+  amount_ml INTEGER NOT NULL CHECK (amount_ml > 0 AND amount_ml <= 5000),
+  logged_at DATETIME NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual',
+  created_at DATETIME NOT NULL
+) AS WaterLogRow;
+CREATE INDEX idx_water_date ON water_logs (logged_at);
+
+CREATE TABLE step_logs (
+  id TEXT NOT NULL PRIMARY KEY,
+  log_date TEXT NOT NULL UNIQUE,
+  steps INTEGER NOT NULL CHECK (steps >= 0),
+  source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','device')),
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS StepLogRow;
+
+CREATE TABLE sleep_logs (
+  id TEXT NOT NULL PRIMARY KEY,
+  start_at DATETIME NOT NULL,
+  end_at DATETIME NOT NULL,
+  quality INTEGER CHECK (quality BETWEEN 1 AND 5),
+  note TEXT,
+  source TEXT NOT NULL DEFAULT 'manual',
+  created_at DATETIME NOT NULL,
+  CHECK (end_at > start_at)
+) AS SleepLogRow;
+
+CREATE TABLE weight_logs (
+  id TEXT NOT NULL PRIMARY KEY,
+  weight_kg REAL NOT NULL CHECK (weight_kg > 0 AND weight_kg < 700),
+  logged_at DATETIME NOT NULL,
+  note TEXT,
+  source TEXT NOT NULL DEFAULT 'manual',
+  created_at DATETIME NOT NULL
+) AS WeightLogRow;
+
+CREATE TABLE medication_schedules (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  dosage_text TEXT,
+  instructions TEXT,
+  times TEXT NOT NULL DEFAULT '[]',
+  start_date DATETIME NOT NULL,
+  end_date DATETIME,
+  active BOOLEAN NOT NULL DEFAULT 1,
+  reminder_id TEXT REFERENCES reminders(id) ON DELETE SET NULL,
+  family_member_id TEXT REFERENCES family_members(id) ON DELETE SET NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS MedicationScheduleRow;
+
+CREATE TABLE medication_logs (
+  id TEXT NOT NULL PRIMARY KEY,
+  schedule_id TEXT NOT NULL REFERENCES medication_schedules(id) ON DELETE CASCADE,
+  scheduled_at DATETIME NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('taken','skipped','missed')),
+  acted_at DATETIME NOT NULL,
+  UNIQUE (schedule_id, scheduled_at)
+) AS MedicationLogRow;
+
+CREATE TABLE wellness_records (
+  id TEXT NOT NULL PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('blood_pressure','blood_glucose','note')),
+  systolic INTEGER CHECK (systolic BETWEEN 40 AND 300),
+  diastolic INTEGER CHECK (diastolic BETWEEN 20 AND 200),
+  pulse INTEGER CHECK (pulse BETWEEN 20 AND 250),
+  glucose_mgdl REAL CHECK (glucose_mgdl BETWEEN 10 AND 1000),
+  context TEXT,
+  note TEXT,
+  recorded_at DATETIME NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','device')),
+  created_at DATETIME NOT NULL
+) AS WellnessRecordRow;
+
+CREATE TABLE documents (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  category TEXT NOT NULL DEFAULT 'other',
+  file_path TEXT,
+  mime_type TEXT,
+  encrypted BOOLEAN NOT NULL DEFAULT 0,
+  issued_at DATETIME,
+  expires_at DATETIME,
+  reminder_id TEXT REFERENCES reminders(id) ON DELETE SET NULL,
+  family_member_id TEXT REFERENCES family_members(id) ON DELETE SET NULL,
+  note TEXT,
+  deleted_at DATETIME,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS DocumentRow;
+
+CREATE TABLE vehicles (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  make_model TEXT,
+  plate_no TEXT,
+  fuel_type TEXT,
+  odometer_km INTEGER CHECK (odometer_km >= 0),
+  insurance_expiry DATETIME,
+  registration_expiry DATETIME,
+  oil_change_due_km INTEGER,
+  oil_change_due_at DATETIME,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS VehicleRow;
+
+CREATE TABLE vehicle_services (
+  id TEXT NOT NULL PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('fuel','service','oil','repair','other')),
+  occurred_at DATETIME NOT NULL,
+  odometer_km INTEGER CHECK (odometer_km >= 0),
+  liters REAL CHECK (liters >= 0),
+  cost_minor INTEGER CHECK (cost_minor >= 0),
+  transaction_id TEXT REFERENCES transactions(id) ON DELETE SET NULL,
+  note TEXT,
+  created_at DATETIME NOT NULL
+) AS VehicleServiceRow;
+
+CREATE TABLE home_inventory (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  kind TEXT NOT NULL DEFAULT 'item' CHECK (kind IN ('appliance','item','food')),
+  location TEXT,
+  quantity REAL NOT NULL DEFAULT 1,
+  purchase_date DATETIME,
+  expiry_date DATETIME,
+  next_maintenance_at DATETIME,
+  note TEXT,
+  is_archived BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS HomeItemRow;
+
+CREATE TABLE warranties (
+  id TEXT NOT NULL PRIMARY KEY,
+  item_name TEXT NOT NULL CHECK (length(trim(item_name)) > 0),
+  inventory_id TEXT REFERENCES home_inventory(id) ON DELETE SET NULL,
+  vendor TEXT,
+  purchase_date DATETIME,
+  expires_at DATETIME NOT NULL,
+  document_id TEXT REFERENCES documents(id) ON DELETE SET NULL,
+  note TEXT,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+) AS WarrantyRow;
+
+CREATE TABLE backups (
+  id TEXT NOT NULL PRIMARY KEY,
+  file_name TEXT NOT NULL,
+  schema_version INTEGER NOT NULL,
+  record_count INTEGER NOT NULL,
+  encrypted BOOLEAN NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  created_at DATETIME NOT NULL
+) AS BackupRow;
+
+CREATE TABLE entitlements (
+  id TEXT NOT NULL PRIMARY KEY,
+  product_id TEXT NOT NULL,
+  "plan" TEXT NOT NULL CHECK ("plan" IN ('free','premium','family','lifetime')),
+  status TEXT NOT NULL CHECK (status IN ('pending','active','grace','expired','cancelled')),
+  purchase_token_hash TEXT,
+  verified BOOLEAN NOT NULL DEFAULT 0,
+  expires_at DATETIME,
+  updated_at DATETIME NOT NULL
+) AS EntitlementRow;
+
+CREATE TABLE ai_usage (
+  id TEXT NOT NULL PRIMARY KEY,
+  provider TEXT NOT NULL,
+  day TEXT NOT NULL,
+  request_count INTEGER NOT NULL DEFAULT 0,
+  token_count INTEGER NOT NULL DEFAULT 0,
+  cost_micros INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (provider, day)
+) AS AiUsageRow;
+
+CREATE TABLE notification_history (
+  id TEXT NOT NULL PRIMARY KEY,
+  channel TEXT NOT NULL,
+  title TEXT NOT NULL,
+  entity TEXT,
+  entity_id TEXT,
+  "action" TEXT,
+  shown_at DATETIME NOT NULL
+) AS NotificationHistoryRow;
+
+CREATE TABLE audit_events (
+  id TEXT NOT NULL PRIMARY KEY,
+  event TEXT NOT NULL,
+  entity TEXT,
+  entity_id TEXT,
+  meta TEXT,
+  occurred_at DATETIME NOT NULL
+) AS AuditEventRow;

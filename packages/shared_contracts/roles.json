@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "Admin roles. No role can read users' private local data (notes, passwords, money records, medical records, documents); the app never uploads them.",
+  "roles": {
+    "super_admin": ["dashboard.view", "flags.view", "flags.edit", "plans.view", "plans.edit", "announcements.view", "announcements.edit", "admins.view", "admins.edit", "audit.view", "ai.view", "ai.edit"],
+    "admin": ["dashboard.view", "flags.view", "flags.edit", "plans.view", "announcements.view", "announcements.edit", "audit.view", "ai.view"],
+    "support": ["dashboard.view", "flags.view", "announcements.view"],
+    "content_editor": ["dashboard.view", "announcements.view", "announcements.edit"],
+    "finance_viewer": ["dashboard.view", "plans.view"],
+    "analyst": ["dashboard.view", "ai.view"]
+  }
+}

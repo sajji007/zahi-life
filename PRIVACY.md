@@ -1,0 +1,38 @@
+# Privacy policy (draft)
+
+*Draft for Zahi Life 0.1.0. Have it reviewed before publishing, and host it at a public URL for the Play Store listing.*
+
+Zahi Life is made by Zahi Tech. It helps you keep your money records, tasks, notes, reminders, health logs, documents and other everyday information in one place.
+
+## What stays on your phone
+Everything you enter — money records, tasks, notes and diary, shopping lists, reminders, places, health and wellness logs, family, home and vehicle records, documents and photos — is stored only on your phone, in an encrypted database. Zahi Life has no account and does not upload this information. Zahi Tech cannot see it.
+
+## Location
+If you use location reminders, Zahi Life asks for location access, including "Allow all the time", so a reminder can fire when you arrive at or leave a place you saved, even when the app is closed. Your phone only checks whether you entered or left those places. Zahi Life does not keep a history of where you go, does not upload your location, does not share it and does not use it for ads. You can turn this off at any time in phone settings.
+
+## Microphone and speech
+Voice commands use your phone's speech recogniser. On many phones this is Google's speech service, which may process the audio under Google's own terms. Zahi Life does not record or store audio. It shows the text it understood before saving anything.
+
+## Camera and files
+The camera is used only when you scan a QR code or photograph a document. Photos and files you add to the document locker are encrypted and kept on your phone.
+
+## Backups
+Backups are created only when you ask. The backup file is encrypted with your password and saved where you choose. Zahi Tech never receives it.
+
+## Ads
+Ads are off by default. If ads are switched on in a later version, Zahi Life asks for your consent first (Google's consent form) and uses Google AdMob. Ads are never shown on reminder, medicine or emergency screens. Paid plans remove ads.
+
+## Purchases
+Paid plans are bought through Google Play. Zahi Life never sees your card details. If server checks of purchases are switched on, only a one-way hash of the purchase token and the plan status are stored.
+
+## Online help for voice commands
+This is off. If it is switched on in a later version, you will be asked first. Only the text of a command the phone could not understand is sent, once, to the Zahi Tech server over HTTPS, and it is not stored. Recordings and your records are never sent.
+
+## Deleting your data
+Settings → Privacy and data → Erase all data deletes everything from the phone. Uninstalling the app also deletes it.
+
+## Children
+Zahi Life is not directed at children under 13.
+
+## Contact
+Add the Zahi Tech support email and address before publishing.

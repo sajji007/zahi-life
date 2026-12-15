@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "currency": "PKR",
+  "note": "Prices are configurable defaults. The price the user pays is always the one Google Play shows. Product IDs must match products created in Play Console.",
+  "plans": [
+    { "id": "free", "productId": null, "priceMinor": 0, "period": null, "adFree": false, "documentLimit": 20 },
+    { "id": "premium", "productId": "zahi_life_premium_monthly", "priceMinor": 19900, "period": "month", "adFree": true, "documentLimit": null },
+    { "id": "family", "productId": "zahi_life_family_monthly", "priceMinor": 39900, "period": "month", "adFree": true, "documentLimit": null },
+    { "id": "lifetime", "productId": "zahi_life_lifetime", "priceMinor": 149900, "period": null, "adFree": true, "documentLimit": null }
+  ]
+}

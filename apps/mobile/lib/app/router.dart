@@ -1,0 +1,147 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/assistant/assistant_screen.dart';
+import '../features/dashboard/dashboard_screen.dart';
+import '../features/finance/finance_screens.dart';
+import '../features/more/more_screen.dart';
+import '../features/notes/notes_screens.dart';
+import '../features/onboarding/onboarding_screen.dart';
+import '../features/places/places_screen.dart';
+import '../features/reminders/reminders_screen.dart';
+import '../features/reports/reports_screen.dart';
+import '../features/search/search_screen.dart';
+import '../features/settings/settings_screens.dart';
+import '../features/shopping/shopping_screens.dart';
+import '../features/tasks/planner_screen.dart';
+import '../features/habits/habits_screen.dart';
+import '../features/tools/tools_screen.dart';
+import '../features/records/records_screen.dart';
+import '../features/documents/documents_screen.dart';
+import '../features/backup/backup_screen.dart';
+import '../features/monetization/premium_screen.dart';
+import '../features/wellness/wellness_screen.dart';
+import '../localization/l10n.dart';
+import 'providers.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// A listenable that fires when onboarding completes, so redirects re-run.
+class _OnboardedListenable extends ChangeNotifier {
+  void ping() => notifyListeners();
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _OnboardedListenable();
+  ref.listen(settingsProvider.select((s) => s.onboarded), (_, _) => refresh.ping());
+  ref.onDispose(refresh.dispose);
+
+  GoRoute r(String path, Widget Function(GoRouterState s) b, {List<RouteBase> routes = const []}) =>
+      GoRoute(path: path, builder: (c, s) => b(s), routes: routes);
+
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/home',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final onboarded = ref.read(settingsProvider).onboarded;
+      final atOnboarding = state.matchedLocation == '/onboarding';
+      if (!onboarded && !atOnboarding) return '/onboarding';
+      if (onboarded && atOnboarding) return '/home';
+      return null;
+    },
+    routes: [
+      r('/onboarding', (_) => const OnboardingScreen()),
+      GoRoute(
+        path: '/search',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (c, s) => SearchScreen(initial: s.uri.queryParameters['q']),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (c, s, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [r('/home', (_) => const DashboardScreen())]),
+          StatefulShellBranch(routes: [r('/planner', (_) => const PlannerScreen())]),
+          StatefulShellBranch(routes: [r('/assistant', (s) => AssistantScreen(autoListen: s.uri.queryParameters['listen'] == '1'))]),
+          StatefulShellBranch(routes: [r('/reports', (_) => const ReportsScreen())]),
+          StatefulShellBranch(routes: [
+            r('/more', (_) => const MoreScreen(), routes: [
+              r('finance', (_) => const FinanceScreen(), routes: [
+                r('transactions', (_) => const TransactionsScreen()),
+                r('budgets', (_) => const BudgetsScreen()),
+                r('debts', (_) => const DebtsScreen()),
+                r('goals', (_) => const GoalsScreen()),
+                r('bills', (_) => const BillsScreen()),
+                r('subscriptions', (_) => const SubscriptionsScreen()),
+                r('accounts', (_) => const AccountsScreen()),
+              ]),
+              r('reminders', (_) => const RemindersScreen()),
+              r('shopping', (_) => const ShoppingListsScreen(), routes: [
+                r(':id', (s) => ShoppingListScreen(listId: s.pathParameters['id']!)),
+              ]),
+              r('notes', (_) => const NotesScreen()),
+              r('places', (_) => const PlacesScreen()),
+              r('wellness', (_) => const WellnessScreen()),
+              r('habits', (_) => const HabitsScreen()),
+              r('tools', (_) => const ToolsScreen()),
+              r('records', (_) => const RecordsScreen()),
+              r('documents', (_) => const DocumentsScreen()),
+              r('settings', (_) => const SettingsScreen(), routes: [
+                r('appearance', (_) => const AppearanceSettings()),
+                r('language', (_) => const LanguageSettings()),
+                r('modules', (_) => const ModulesSettings()),
+                r('dashboard', (_) => const DashboardSettings()),
+                r('security', (_) => const SecuritySettings()),
+                r('reminders', (_) => const ReminderSettings()),
+                r('privacy', (_) => const PrivacySettings()),
+                r('backup', (_) => const BackupScreen()),
+                r('plans', (_) => const PremiumScreen()),
+                r('about', (_) => const AboutScreen()),
+              ]),
+            ]),
+          ]),
+        ],
+      ),
+    ],
+    errorBuilder: (c, s) => Scaffold(
+      appBar: AppBar(),
+      body: Center(child: Text(c.tr('This page does not exist.'))),
+    ),
+  );
+});
+
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final large = ref.watch(settingsProvider).effectiveLargeIcons;
+    return Scaffold(
+      body: shell,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: shell.currentIndex == 2
+          ? null
+          : FloatingActionButton(
+              heroTag: 'voice',
+              tooltip: context.tr('Voice command'),
+              shape: const CircleBorder(),
+              onPressed: () => context.go('/assistant?listen=1'),
+              child: Icon(Icons.mic, size: large ? 34 : 26),
+            ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: context.tr('Home')),
+          NavigationDestination(icon: const Icon(Icons.event_note_outlined), selectedIcon: const Icon(Icons.event_note), label: context.tr('Planner')),
+          NavigationDestination(icon: const Icon(Icons.mic_none), selectedIcon: const Icon(Icons.mic), label: context.tr('Assistant')),
+          NavigationDestination(icon: const Icon(Icons.insights_outlined), selectedIcon: const Icon(Icons.insights), label: context.tr('Reports')),
+          NavigationDestination(icon: const Icon(Icons.grid_view_outlined), selectedIcon: const Icon(Icons.grid_view), label: context.tr('More')),
+        ],
+      ),
+    );
+  }
+}
