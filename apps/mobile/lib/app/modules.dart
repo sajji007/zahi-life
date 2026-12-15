@@ -31,11 +31,12 @@ class Modules {
     ModuleDef('tools', 'Tools', Icons.calculate_outlined, '/more/tools', flag: 'tools'),
     ModuleDef('reports', 'Reports', Icons.insights_outlined, '/reports'),
     ModuleDef('islam', 'Prayer & Islam', Icons.mosque_outlined, '/more/islam', dashboardCard: true),
+    ModuleDef('health', 'Health & doctors', Icons.medical_services_outlined, '/more/health'),
   ];
 
   /// Modules added after the first release. They start switched on for
   /// people who already use the app, since they never got to pick them.
-  static const addedLater = {'islam'};
+  static const addedLater = {'islam', 'health'};
 
   static ModuleDef? byKey(String key) {
     for (final m in all) {
@@ -60,15 +61,15 @@ class AppMode {
 
   static const all = <AppMode>[
     AppMode('personal', 'Personal', 'Money, tasks, reminders and notes', Icons.person_outline,
-        ['finance', 'tasks', 'reminders', 'shopping', 'notes', 'wellness', 'habits', 'tools', 'reports', 'islam']),
+        ['finance', 'tasks', 'reminders', 'shopping', 'notes', 'wellness', 'habits', 'tools', 'reports', 'islam', 'health']),
     AppMode('student', 'Student', 'Study tasks, timetable reminders and pocket money', Icons.school_outlined,
         ['tasks', 'reminders', 'notes', 'finance', 'habits', 'tools']),
     AppMode('family', 'Family', 'Household budget, shopping, bills and events', Icons.family_restroom_outlined,
-        ['finance', 'shopping', 'reminders', 'tasks', 'records', 'notes', 'reports', 'islam']),
+        ['finance', 'shopping', 'reminders', 'tasks', 'records', 'notes', 'reports', 'islam', 'health']),
     AppMode('business', 'Business', 'Income, expenses, debts and tasks', Icons.storefront_outlined,
         ['finance', 'tasks', 'reminders', 'notes', 'documents', 'reports', 'tools']),
     AppMode('senior', 'Senior citizen', 'Large text, medicine reminders, simple screens', Icons.elderly_outlined,
-        ['reminders', 'wellness', 'finance', 'shopping', 'islam'], senior: true),
+        ['reminders', 'wellness', 'health', 'finance', 'shopping', 'islam'], senior: true),
     AppMode('travel', 'Travel', 'Expenses, documents, places and tools', Icons.flight_takeoff_outlined,
         ['finance', 'documents', 'places', 'reminders', 'tools', 'notes']),
     AppMode('custom', 'Custom', 'Choose every module yourself', Icons.tune, ['finance', 'tasks', 'reminders']),

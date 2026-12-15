@@ -11,6 +11,8 @@ import '../../localization/l10n.dart';
 import '../../shared/format.dart';
 import '../../shared/live.dart';
 import '../../shared/widgets.dart';
+import '../../core/branding.dart';
+import 'shopping_categories.dart';
 import 'shopping_repository.dart';
 
 class ShoppingListsScreen extends ConsumerWidget {
@@ -237,32 +239,30 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                 builder: (context, items) => items.isEmpty
                     ? EmptyState(icon: Icons.add_shopping_cart, text: context.tr('Type an item below, like "2 kg sugar".'))
                     : ListView(children: [
-                        for (final i in items)
-                          Dismissible(
-                            key: ValueKey(i.id),
-                            direction: DismissDirection.endToStart,
-                            onDismissed: (_) => repo.deleteItem(i.id),
-                            background: Container(color: Colors.red.shade400, alignment: AlignmentDirectional.centerEnd, padding: const EdgeInsets.all(16), child: const Icon(Icons.delete, color: Colors.white)),
-                            child: CheckboxListTile(
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: i.purchased,
-                              onChanged: list.isTemplate ? null : (v) => repo.setPurchased(i.id, v ?? false),
-                              title: Text(_label(i), style: i.purchased ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
-                              subtitle: Text([
-                                if (i.estimatedMinor != null) context.tr('Estimate {amount}', {'amount': f.money(i.estimatedMinor!)}),
-                                if (i.actualMinor != null) context.tr('Paid {amount}', {'amount': f.money(i.actualMinor!)}),
-                                if (i.transactionId != null) context.tr('Recorded'),
-                              ].join(' · ')),
-                              secondary: IconButton(
-                                tooltip: context.tr('Edit item'),
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () => _editItem(i),
+                        for (final g in _groups(items)) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+                            child: Row(children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(color: _catColor(g.$1), shape: BoxShape.circle),
                               ),
-                            ),
+                              const SizedBox(width: 8),
+                              Text(
+                                g.$1 == '_done' ? context.tr('In the cart') : shoppingCategoryLabel(context.tr, g.$1),
+                                style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: _catColor(g.$1)),
+                              ),
+                              const SizedBox(width: 6),
+                              Text('${g.$2.length}', style: Theme.of(context).textTheme.labelMedium),
+                            ]),
                           ),
+                          for (final i in g.$2) _itemTile(list, i, f),
+                        ],
                       ]),
               ),
             ),
+            _FrequentItems(listId: widget.listId, onAdd: (name) => ref.read(shoppingRepoProvider).addItem(widget.listId, name)),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
@@ -284,6 +284,91 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
       },
     );
   }
+
+  Widget _itemTile(ShoppingListRow list, ShoppingItemRow i, Fmt f) {
+    final repo = ref.read(shoppingRepoProvider);
+    return Dismissible(
+      key: ValueKey(i.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => repo.deleteItem(i.id),
+      background: Container(color: Colors.red.shade400, alignment: AlignmentDirectional.centerEnd, padding: const EdgeInsets.all(16), child: const Icon(Icons.delete, color: Colors.white)),
+      child: CheckboxListTile(
+        controlAffinity: ListTileControlAffinity.leading,
+        value: i.purchased,
+        onChanged: list.isTemplate ? null : (v) => _toggle(i, v ?? false),
+        title: Text(_label(i), style: i.purchased ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+        subtitle: Text([
+          if (i.estimatedMinor != null) context.tr('Estimate {amount}', {'amount': f.money(i.estimatedMinor!)}),
+          if (i.actualMinor != null) context.tr('Paid {amount}', {'amount': f.money(i.actualMinor!)}),
+          if (i.transactionId != null) context.tr('Recorded'),
+        ].join(' · ')),
+        secondary: IconButton(
+          tooltip: context.tr('Edit item'),
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => _editItem(i),
+        ),
+      ),
+    );
+  }
+
+  /// Ticking an item asks for the price paid (optional), so the spend can be
+  /// saved to expenses later without typing every price again.
+  Future<void> _toggle(ShoppingItemRow i, bool bought) async {
+    final repo = ref.read(shoppingRepoProvider);
+    if (!bought || i.actualMinor != null) {
+      await repo.setPurchased(i.id, bought);
+      return;
+    }
+    final cur = ref.read(settingsProvider).currency;
+    final c = TextEditingController(
+        text: i.estimatedMinor == null ? '' : Money.toMajor(i.estimatedMinor!, cur).toString().replaceAll(RegExp(r'\.0$'), ''));
+    final price = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(d.tr('Price paid for {item}?', {'item': i.name})),
+        content: TextField(controller: c, autofocus: true, keyboardType: TextInputType.number, decoration: InputDecoration(hintText: d.tr('Leave empty to skip'))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, ''), child: Text(d.tr('Skip'))),
+          FilledButton(onPressed: () => Navigator.pop(d, c.text), child: Text(d.tr('Save'))),
+        ],
+      ),
+    );
+    if (price == null) return; // dialog dismissed: leave the item as it was
+    await repo.setPurchased(i.id, true, actualMinor: Money.parse(price, cur));
+  }
+
+  static List<(String, List<ShoppingItemRow>)> _groups(List<ShoppingItemRow> items) {
+    final open = <String, List<ShoppingItemRow>>{};
+    final done = <ShoppingItemRow>[];
+    for (final i in items) {
+      if (i.purchased) {
+        done.add(i);
+      } else {
+        open.putIfAbsent(shoppingCategoryOrder.contains(i.category) ? i.category! : 'other', () => []).add(i);
+      }
+    }
+    return [
+      for (final c in shoppingCategoryOrder)
+        if (open[c] case final l?) (c, l),
+      if (done.isNotEmpty) ('_done', done),
+    ];
+  }
+
+  static Color _catColor(String c) => switch (c) {
+        'vegetables' => Brand.emerald,
+        'fruit' => Brand.orange,
+        'dairy' => Brand.sky,
+        'meat' => Brand.rose,
+        'grocery' => Brand.amber,
+        'bakery' => const Color(0xFFB45309),
+        'drinks' => Brand.teal,
+        'household' => Brand.indigo,
+        'personal' => Brand.pink,
+        'medicine' => Brand.purple,
+        'baby' => const Color(0xFFDB2777),
+        '_done' => Colors.grey,
+        _ => Brand.royalBlue,
+      };
 
   String _label(ShoppingItemRow i) {
     final q = i.quantity == i.quantity.roundToDouble() ? i.quantity.toInt().toString() : i.quantity.toString();
@@ -335,5 +420,43 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           actualMinor: Value(Money.parse(act.text, cur)),
           purchased: act.text.trim().isNotEmpty ? true : i.purchased,
         ));
+  }
+}
+
+/// Chips for the items the user buys most, so a weekly list takes a few taps.
+class _FrequentItems extends ConsumerWidget {
+  const _FrequentItems({required this.listId, required this.onAdd});
+  final String listId;
+  final Future<String> Function(String name) onAdd;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final db = ref.watch(databaseProvider);
+    final repo = ref.watch(shoppingRepoProvider);
+    return StreamWidget<List<String>>(
+      create: () => liveQuery(db, {db.shoppingItems}, () => repo.frequentItems(listId)),
+      builder: (context, names) => names.isEmpty
+          ? const SizedBox.shrink()
+          : SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                children: [
+                  Center(child: Text(context.tr('Often bought:'), style: Theme.of(context).textTheme.labelMedium)),
+                  const SizedBox(width: 6),
+                  for (final n in names)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ActionChip(
+                        avatar: const Icon(Icons.add, size: 16),
+                        label: Text(n),
+                        onPressed: () => onAdd(n),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+    );
   }
 }

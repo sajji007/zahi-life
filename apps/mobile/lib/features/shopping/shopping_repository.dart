@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../core/ids.dart';
 import '../../database/app_database.dart';
 import '../finance/finance_repository.dart';
+import 'shopping_categories.dart';
 
 class ListTotals {
   ListTotals(this.estimatedMinor, this.actualMinor, this.itemCount, this.purchasedCount);
@@ -56,6 +57,11 @@ class ShoppingRepository {
       {double quantity = 1, String? unit, int? estimatedMinor, String? category, int priority = 1}) async {
     if (name.trim().isEmpty) throw ArgumentError('name');
     if (quantity <= 0) throw ArgumentError('quantity');
+    category ??= guessShoppingCategory(name);
+    if (estimatedMinor == null) {
+      final unitPrice = await lastUnitPrice(name);
+      if (unitPrice != null) estimatedMinor = (unitPrice * quantity).round();
+    }
     final id = newId();
     final now = DateTime.now();
     final pos = await _nextPosition(listId);
@@ -65,6 +71,35 @@ class ShoppingRepository {
         createdAt: now, updatedAt: now));
     await _touch(listId);
     return id;
+  }
+
+  /// Price for one of [name], from the newest earlier item with the same name
+  /// (the price paid if known, else the estimate). Null if never bought.
+  Future<int?> lastUnitPrice(String name) async {
+    final rows = await db.customSelect(
+      'SELECT quantity, actual_minor, estimated_minor FROM shopping_items '
+      'WHERE lower(trim(name)) = lower(trim(?)) AND (actual_minor IS NOT NULL OR estimated_minor IS NOT NULL) '
+      'ORDER BY updated_at DESC LIMIT 1',
+      variables: [Variable.withString(name)],
+    ).get();
+    if (rows.isEmpty) return null;
+    final r = rows.first;
+    final q = (r.data['quantity'] as num?)?.toDouble() ?? 1;
+    final m = r.readNullable<int>('actual_minor') ?? r.readNullable<int>('estimated_minor');
+    if (m == null || q <= 0) return null;
+    return (m / q).round();
+  }
+
+  /// Items the user adds most often across all lists, most frequent first,
+  /// leaving out those already open in [listId].
+  Future<List<String>> frequentItems(String listId, {int limit = 12}) async {
+    final rows = await db.customSelect(
+      'SELECT max(name) AS name, count(*) AS n FROM shopping_items '
+      'WHERE lower(trim(name)) NOT IN (SELECT lower(trim(name)) FROM shopping_items WHERE list_id = ? AND purchased = 0) '
+      'GROUP BY lower(trim(name)) HAVING count(*) >= 1 ORDER BY n DESC, max(updated_at) DESC LIMIT ?',
+      variables: [Variable.withString(listId), Variable.withInt(limit)],
+    ).get();
+    return [for (final r in rows) r.read<String>('name')];
   }
 
   Future<int> _nextPosition(String listId) async {
