@@ -21,3 +21,5 @@ mv "$tmp" "$out"
 echo "Saved $out"
 sha256sum "$out"
 grep '^#' "$out" | head -20 || true
+echo "verse lines sha256:"
+grep -v '^#' "$out" | grep -v '^$' | sha256sum
