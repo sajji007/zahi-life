@@ -18,6 +18,7 @@ begin if not ok then raise exception 'FAILED: %', what; end if; raise notice 'ok
 set role anon;
 select pg_temp.check((select (public.app_config('0.1.0') -> 'flags' ->> 'ads')::boolean = false), 'anon reads app config');
 select pg_temp.check((select (public.app_config('0.1.0') -> 'flags' ->> 'passwordVault') is null), 'password vault never in config');
+select pg_temp.check((select (public.app_config('0.1.0') -> 'flags' ->> 'quran')::boolean = false and (public.app_config('0.1.0') -> 'flags' ->> 'islam')::boolean), 'quran off and prayer tools on by default');
 reset role;
 
 -- Ordinary signed-in user: sees no flags, cannot write.
@@ -73,7 +74,7 @@ select public.set_admin_role('user@example.com', 'analyst');
 do $$ begin perform public.set_admin_role('boss@example.com', null); raise exception 'FAILED: own role changed';
 exception when raise_exception then
   if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: own role is protected'; end $$;
-select pg_temp.check((select (public.admin_stats() ->> 'flagsTotal')::int = 18), 'stats are totals');
+select pg_temp.check((select (public.admin_stats() ->> 'flagsTotal')::int = 25), 'stats are totals');
 reset role;
 select pg_temp.check((select role from public.admin_users where user_id = '00000000-0000-0000-0000-000000000003') = 'analyst', 'role saved');
 \echo ALL RLS CHECKS PASSED

@@ -13,7 +13,7 @@ import '../onboarding/onboarding_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../security/lock_screen.dart';
 
-const appVersion = '0.1.0';
+const appVersion = '0.2.0';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

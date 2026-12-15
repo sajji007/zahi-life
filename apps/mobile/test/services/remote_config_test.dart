@@ -61,7 +61,7 @@ void main() {
 
     test('does nothing when no backend is configured', () async {
       var called = false;
-      final ok = await refreshRemoteConfig(c.read(_helperProvider), baseUrl: '', key: '', transport: (_, _, _) async {
+      final ok = await refreshRemoteConfig(c.read(_helperProvider), appVersion: '0.2.0', baseUrl: '', key: '', transport: (_, _, _) async {
         called = true;
         return '{}';
       });
@@ -86,19 +86,21 @@ void main() {
       }
 
       final now = DateTime(2026, 12, 15, 10);
-      expect(await refreshRemoteConfig(ref, baseUrl: 'https://x.supabase.co/', key: 'public-anon', transport: t, now: now), isTrue);
+      expect(await refreshRemoteConfig(ref, appVersion: '0.2.0', baseUrl: 'https://x.supabase.co/', key: 'public-anon', transport: t, now: now), isTrue);
       expect(hit.toString(), 'https://x.supabase.co/rest/v1/rpc/app_config');
-      expect(jsonDecode(sent.single), {'app_version': '0.1.0'});
+      expect(jsonDecode(sent.single), {'app_version': '0.2.0'});
       expect((await c.read(flagsProvider.future)).quran, isTrue);
       expect((await c.read(announcementsProvider.future)).single.title, 'Hello');
 
       expect(
           await refreshRemoteConfig(ref,
+              appVersion: '0.2.0',
               baseUrl: 'https://x.supabase.co', key: 'public-anon', transport: t, now: now.add(const Duration(minutes: 10))),
           isFalse);
       expect(sent.length, 1);
       expect(
           await refreshRemoteConfig(ref,
+              appVersion: '0.2.0',
               baseUrl: 'https://x.supabase.co', key: 'public-anon', transport: t, now: now.add(const Duration(minutes: 31))),
           isTrue);
     });
@@ -106,14 +108,14 @@ void main() {
     test('a failed or broken answer keeps the old settings', () async {
       final ref = c.read(_helperProvider);
       await c.read(settingsRepoProvider).setRaw(RemoteConfigSource.flagsKey, '{"quran":true}');
-      expect(await refreshRemoteConfig(ref, baseUrl: 'https://x', key: 'k', transport: (_, _, _) async => null), isFalse);
-      expect(await refreshRemoteConfig(ref, baseUrl: 'https://x', key: 'k', transport: (_, _, _) async => '<html>', force: true),
+      expect(await refreshRemoteConfig(ref, appVersion: '0.2.0', baseUrl: 'https://x', key: 'k', transport: (_, _, _) async => null), isFalse);
+      expect(await refreshRemoteConfig(ref, appVersion: '0.2.0', baseUrl: 'https://x', key: 'k', transport: (_, _, _) async => '<html>', force: true),
           isFalse);
       expect((await c.read(flagsProvider.future)).quran, isTrue);
     });
 
     test('an http address is never used', () async {
-      expect(await refreshRemoteConfig(c.read(_helperProvider), baseUrl: 'http://x', key: 'k', transport: (_, _, _) async => '{}'),
+      expect(await refreshRemoteConfig(c.read(_helperProvider), appVersion: '0.2.0', baseUrl: 'http://x', key: 'k', transport: (_, _, _) async => '{}'),
           isFalse);
     });
   });

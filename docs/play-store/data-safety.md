@@ -14,6 +14,12 @@ If online help for voice commands is switched on:
 If server purchase checks are switched on:
 - Purchase history: plan status and a hashed token, for app functionality, encrypted in transit.
 
+If the admin backend is configured:
+- The app sends only its version number to read on/off switches and admin messages. No user data.
+
+Google Drive backup (only when the user connects it):
+- The backup file goes from the phone to the user's own Google Drive (app-only folder), locked with the user's password. The developer never receives it. Declare per Google's current guidance on data sent to the user's own cloud account.
+
 **Not collected:** location (processed on device only), financial info, health info, files and docs, photos, audio, contacts, messages, calendar.
 
 **Security practices:** data encrypted in transit (HTTPS); data can be deleted by the user (Settings → Erase all data, or uninstall).

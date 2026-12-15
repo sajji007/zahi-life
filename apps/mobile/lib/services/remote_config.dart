@@ -119,7 +119,7 @@ Future<bool> refreshRemoteConfig(
   ConfigTransport? transport,
   String? baseUrl,
   String? key,
-  String appVersion = '0.1.0',
+  required String appVersion,
 }) async {
   final url = baseUrl ?? RemoteConfigSource.url;
   final anon = key ?? RemoteConfigSource.anonKey;

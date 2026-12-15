@@ -15,7 +15,17 @@ Only settings and admin data: `admin_users`, `role_permissions`, `feature_flags`
    - `AI_PROVIDER` only after choosing and approving a provider; `AI_DAILY_LIMIT` (default 20).
 
 ## The app's read path
-`rpc/app_config(app_version)` is callable with the anon key and returns `{ flags: {key: bool}, announcements: [...] }`. The app does not call it yet (see NEXT_STEPS).
+`rpc/app_config(app_version)` is callable with the anon key and returns `{ flags: {key: bool}, announcements: [...] }`.
+
+The app calls it on start and when it comes back to the screen, at most every 30 minutes, sending only its version. It keeps the last good answer, ignores anything that is not a known on/off switch or a short message, and falls back to built-in defaults when there is no backend. The address and the public anon key are build values:
+
+```
+flutter build apk --dart-define=ZAHI_SUPABASE_URL=https://<project>.supabase.co --dart-define=ZAHI_SUPABASE_ANON_KEY=<anon key>
+```
+
+In CI they come from the repository variables `ZAHI_SUPABASE_URL` and `ZAHI_SUPABASE_ANON_KEY`. The anon key is Supabase's public client key; never put the service-role key in the app.
+
+Without a backend, switching a feature for everyone means shipping a new app version through the Play Store.
 
 ## Tests
 `bash backend/supabase/tests/run_local.sh` creates a throwaway Postgres, adds a stand-in `auth` schema, runs the migration and checks the access rules (anonymous, normal user, support, super admin with and without second factor, locked flags, version gating, role changes).

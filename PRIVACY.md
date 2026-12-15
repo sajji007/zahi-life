@@ -19,6 +19,11 @@ The camera is used only when you scan a QR code or photograph a document. Photos
 ## Backups
 Backups are created only when you ask. The backup file is encrypted with your password and saved where you choose. Zahi Tech never receives it.
 
+If you connect Google Drive backup, the locked file is uploaded to a private app folder in your own Google Drive, by button or on the schedule you pick (daily or weekly). Zahi Life can see only that folder, not your other Drive files. The backup password is kept in your phone's secure storage so automatic backups can run; it is never sent anywhere. You can disconnect at any time.
+
+## App settings from Zahi Tech
+When Zahi Tech's settings server is in use, the app asks it which features are switched on and whether there is a message for users. It sends only the app's version number, nothing about you or your data.
+
 ## Ads
 Ads are off by default. If ads are switched on in a later version, Zahi Life asks for your consent first (Google's consent form) and uses Google AdMob. Ads are never shown on reminder, medicine or emergency screens. Paid plans remove ads.
 

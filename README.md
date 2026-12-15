@@ -48,6 +48,8 @@ cd backend/supabase/functions && deno test --allow-env --allow-net=jsr.io tests/
 ```
 See `docs/backend.md` before creating a Supabase project. Nothing here needs a paid plan to try.
 
+The Quran text is not stored in git: `scripts/fetch_quran.sh` downloads it from tanzil.net (CI does this before the tests).
+
 ## Honest status
 
 See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is built and tested, and [NEXT_STEPS.md](NEXT_STEPS.md) for what is left, including the checks that need a real phone.

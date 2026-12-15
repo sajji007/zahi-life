@@ -1,16 +1,16 @@
 # Implementation status
 
-Last updated: 2026-12-15. Version 0.1.0 (first build, not released).
+Last updated: 2026-12-15. Version 0.2.0 (second test build, not released).
 
 Legend: **Built** = code exists and is wired into the app. **Tested** = automated tests ran and passed in this environment. **Device** = checked on a real Android phone (none yet).
 
 ## How it was checked
 - `flutter analyze`: no issues.
-- `flutter test`: 104 tests pass (unit and database tests, in-memory database).
+- `flutter test`: 185 tests pass and 1 is skipped on this machine (the Quran file check, which runs in CI where the Tanzil file is downloaded).
 - `scripts/extract_strings.py --check`: every on-screen string passed to `tr()` has an Urdu translation (938 strings).
 - Admin panel: 13 Vitest tests pass; `vite build` succeeds.
-- Backend: the migration runs on Postgres 16 and 16 Row Level Security checks pass (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
-- **Android build:** on 2026-12-15 GitHub Actions compiled the Kotlin code and built an arm64 debug APK (CI run 49500801909, artifact `zahi-life-debug-apk`, kept 14 days). Nothing has been run on a phone or emulator yet.
+- Backend: both migrations run on Postgres 16 and 17 Row Level Security checks pass (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
+- **Android build (0.1.0):** on 2026-12-15 GitHub Actions compiled the Kotlin code and built an arm64 debug APK (CI run 49500801909, artifact `zahi-life-debug-apk`, kept 14 days). Nothing has been run on a phone or emulator yet.
 
 ## Mobile app
 
@@ -41,7 +41,14 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | App lock: PIN (hashed), biometrics, lockout after wrong tries | Built, tested | |
 | Plans: Free/Premium/Family/Lifetime, PKR 199/399/1,499 | Built, tested | Purchases stay closed until the `billing` flag is on. Play test products only. |
 | Ads | Built, tested (rules) | Google test unit IDs only, consent first, off by default, never on reminder/medicine/emergency screens. |
-| Feature flags with validated remote document | Built, tested | The app does not fetch the remote document yet. |
+| Feature flags with validated remote document | Built, tested | The app reads `app_config` (switches and admin messages) when a backend address is set at build time. No backend is online yet, so the app uses its built-in defaults. Rollout % is not applied yet. |
+| Admin messages on the home screen (language-matched, can be closed) | Built, tested | Needs the backend online. |
+| Prayer times, azaan alerts, qibla compass, tasbeeh, Hijri date | Built, tested (maths) | Compass and alert timing need a phone. Switch: `islam`. |
+| Quran reader (Tanzil Uthmani text, unchanged, attribution) | Built, tested | Off by default (switch `quran`). CI downloads the text and checks it against a pinned SHA-256. Arabic rendering of Uthmani marks needs a phone check. |
+| Health & doctors (appointments, doctors, emergency numbers) | Built, tested | No diagnosis. Switch: `health`. |
+| Bank / wallet SMS to expense (paste) | Built, tested | The app does not read the SMS inbox; the user pastes. Switch: `bankSms`. |
+| Home screen widget | Built | Kotlin compiled in CI; not placed on a phone yet. Switch: `homeWidget`. |
+| Google Drive backup (button, daily, weekly; restore) | Built, tested (logic, fake Drive) | Needs a Google Cloud OAuth client for package `pk.zahi.zahi_life` with the test key's SHA-1 before sign-in works. Not tried on a phone. Switch: `driveBackup`. |
 | Password vault | Off on purpose | Locked off until a separate security review. |
 | Cloud sync, family sharing, medical records module | Not built | Flags exist and are off. |
 
@@ -51,9 +58,9 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | --- | --- |
 | Sign-in with second factor (TOTP) in Supabase mode; demo mode without a backend | Built |
 | Roles: super admin, admin, support, content editor, finance viewer, analyst | Built, tested |
-| Feature flags (on/off, rollout %, minimum version) | Built, tested. Rollout % is stored but the app does not apply it yet. |
+| Feature flags (on/off, rollout %, minimum version), now including every module added in 0.2.0 | Built, tested. Rollout % is stored but the app does not apply it yet. |
 | Plans and prices | Built |
-| Announcements (plain text, English/Urdu) | Built, tested. The app does not show them yet. |
+| Announcements (plain text, English/Urdu) | Built, tested. The app shows them once the backend is online. |
 | Admin users and audit log | Built, tested |
 | Overview with totals only (no per-user data) | Built |
 

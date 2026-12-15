@@ -43,3 +43,14 @@ None of these have been done yet. Use at least two phones: one recent (Android 1
 ## Accessibility
 - [ ] TalkBack reads buttons on the home screen, reminders and money entry.
 - [ ] Senior mode makes text and icons larger and simplifies home.
+
+## Added in 0.2.0
+- [ ] Uninstall the 0.1.0 test app first (different signing key), then install 0.2.0. Later test builds should install over it.
+- [ ] Prayer times for your city match a trusted local timetable within 1–2 minutes; azaan alert fires for a chosen prayer.
+- [ ] Qibla compass points the right way (compare with a known direction); figure-8 calibration helps.
+- [ ] Tasbeeh counts, vibrates at the target, keeps its count after closing the app.
+- [ ] Quran: switch `quran` on (needs backend) or test in a build with it on; Arabic marks render without boxes; last-read place is kept.
+- [ ] Home screen widget can be placed; numbers update; mic and + buttons open the right screens.
+- [ ] Bank SMS paste: try real messages from your bank and wallet (JazzCash, Easypaisa); OTP messages are skipped.
+- [ ] Google Drive: connect (after the Google Cloud setup), back up now, restore on the same phone, automatic weekly backup after a week.
+- [ ] Voice: "6250 ki shopping ki" and "doodh lena hai" do the right thing.
