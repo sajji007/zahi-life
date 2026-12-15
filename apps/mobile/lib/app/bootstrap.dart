@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../features/islam/islam_settings.dart';
 import '../features/reminders/reminder_actions.dart';
 import '../services/home_widget_service.dart';
+import '../services/remote_config.dart';
+import '../features/backup/drive_backup.dart';
 import '../services/notification_service.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -119,9 +121,11 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
       await notif.refreshExactAlarmState();
       await ref.read(reminderRepoProvider).recoverMissed();
       await ref.read(reminderSchedulerProvider).sync();
+      await ref.read(remoteConfigRefreshProvider)();
       await ref.read(prayerAlertSyncProvider)();
       await ref.read(homeWidgetRefreshProvider)();
       await ref.read(geofenceServiceProvider).importEvents();
+      await ref.read(driveAutoBackupProvider)();
     } catch (_) {
       // Housekeeping problems show on the reminders health card instead.
     } finally {

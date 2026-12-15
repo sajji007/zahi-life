@@ -17,6 +17,18 @@ void main() {
     }
   });
 
+  test('the newest database migration allows exactly the contract flag keys', () {
+    final dir = Directory('../../backend/supabase/migrations');
+    final files = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.sql')).toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    final withCheck = files.lastWhere((f) => f.readAsStringSync().contains("'finance','tasks'"));
+    final sql = withCheck.readAsStringSync();
+    final start = sql.lastIndexOf("'finance','tasks'");
+    final list = sql.substring(start, sql.indexOf(')', start));
+    final keys = RegExp(r"'([A-Za-z]+)'").allMatches(list).map((m) => m.group(1)).toSet();
+    expect(keys, {for (final f in flags) f['key']});
+  });
+
   test('password vault stays off and cannot be switched remotely', () {
     final f = FeatureFlags.fromRemote('{"passwordVault": true, "ads": "yes", "billing": true, "evil": true}');
     expect(f.passwordVault, isFalse);

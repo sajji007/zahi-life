@@ -18,3 +18,6 @@ apps/admin/dist/
 backend/supabase/.temp/
 # OS
 .DS_Store
+
+# Debug-only signing key for test APKs (not secret; never used for Play releases)
+!apps/mobile/android/app/zahi-debug.keystore

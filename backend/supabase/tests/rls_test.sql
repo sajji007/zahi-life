@@ -31,7 +31,7 @@ select pg_temp.check((select not enabled from public.feature_flags where key = '
 -- Support: reads flags, cannot change them.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","aal":"aal2"}', false);
-select pg_temp.check((select count(*) from public.feature_flags) = 18, 'support reads flags');
+select pg_temp.check((select count(*) from public.feature_flags) = 25, 'support reads flags');
 update public.feature_flags set enabled = true where key = 'ads';
 reset role;
 select pg_temp.check((select not enabled from public.feature_flags where key = 'ads'), 'support cannot change flags');

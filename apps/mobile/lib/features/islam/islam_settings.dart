@@ -167,7 +167,13 @@ String prayerName(String Function(String) tr, Prayer p) => switch (p) {
 /// change and on every app start, so alerts never run out.
 Future<int> syncPrayerAlerts(Ref ref) async {
   try {
-    final s = await ref.read(islamSettingsProvider.future);
+    var s = await ref.read(islamSettingsProvider.future);
+    // When the admin switches the prayer module off, or the user hides it,
+    // the alerts stop too.
+    final flags = await ref.read(flagsProvider.future);
+    final mods = await ref.read(settingsRepoProvider).modules();
+    final userOn = mods.any((m) => m.key == 'islam' && m.enabled);
+    if (!flags.islam || !userOn) s = const IslamSettings();
     final l10n = await ref.read(l10nProvider.future);
     String tr(String t) => l10n.tr(t);
     return await PrayerAlerts.sync(

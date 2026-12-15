@@ -14,6 +14,7 @@ import '../../localization/l10n.dart';
 import '../../shared/brand_mark.dart';
 import '../../shared/depth.dart';
 import '../islam/islam_screens.dart';
+import '../../services/remote_config.dart';
 import '../../shared/format.dart';
 import '../../shared/live.dart';
 import '../../shared/widgets.dart';
@@ -75,6 +76,7 @@ class DashboardScreen extends ConsumerWidget {
         children: [
           const _HeroHeader(),
           SizedBox(height: gap),
+          const _Announcements(),
           if (moduleOn(enabled, 'islam')) ...[const NextPrayerCard(), SizedBox(height: gap)],
           for (final c in cards) ...[
             switch (c) {
@@ -457,5 +459,33 @@ class _HeroHeader extends ConsumerWidget {
         ]),
       ),
     );
+  }
+}
+
+
+/// Messages the admin sends from the admin panel. The user can close each one.
+class _Announcements extends ConsumerWidget {
+  const _Announcements();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(announcementsProvider).value ?? const <Announcement>[];
+    if (list.isEmpty) return const SizedBox.shrink();
+    return Column(children: [
+      for (final a in list)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: SectionCard(
+            title: a.title,
+            icon: Icons.campaign_outlined,
+            accent: Colors.deepOrange,
+            action: IconButton(
+              tooltip: context.tr('Close'),
+              icon: const Icon(Icons.close),
+              onPressed: () => dismissAnnouncement(ref, a.id),
+            ),
+            child: Text(a.body),
+          ),
+        ),
+    ]);
   }
 }

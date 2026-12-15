@@ -18,6 +18,7 @@ import '../../shared/widgets.dart';
 import '../security/lock_screen.dart';
 import '../settings/settings_screens.dart' show appVersion;
 import 'backup_service.dart';
+import 'drive_backup.dart';
 
 final backupServiceProvider = Provider((ref) => BackupService(
       ref.watch(databaseProvider),
@@ -59,6 +60,7 @@ class BackupScreen extends ConsumerWidget {
             ),
           ]),
         ),
+        if (ref.watch(flagsProvider).value?.driveBackup ?? true) const _DriveBackupCard(),
         SectionCard(
           title: context.tr('Restore from a backup'),
           icon: Icons.restore,
@@ -355,6 +357,223 @@ class _RestoreSheetState extends ConsumerState<_RestoreSheet> {
         label: Text(context.tr('Restore this backup')),
       ),
       TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel'))),
+    ]);
+  }
+}
+
+
+String driveErrorText(BuildContext context, String? code) => switch (code) {
+      null => '',
+      'no_password' || 'not_connected' => context.tr('Google Drive backup is not set up. Connect it again.'),
+      'sign_in_needed' => context.tr('Google needs you to allow access again. Tap Back up now.'),
+      'weak_password' => context.tr('Use a password of at least 8 characters.'),
+      _ => context.tr('The last Drive backup did not finish. Check the internet and try again.'),
+    };
+
+/// Backup to the user's own Google Drive: once by button, or automatically.
+class _DriveBackupCard extends ConsumerStatefulWidget {
+  const _DriveBackupCard();
+  @override
+  ConsumerState<_DriveBackupCard> createState() => _DriveBackupCardState();
+}
+
+class _DriveBackupCardState extends ConsumerState<_DriveBackupCard> {
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() job) async {
+    setState(() => _busy = true);
+    try {
+      await job();
+    } on DriveBackupException catch (e) {
+      if (mounted) showSnack(context, driveErrorText(context, e.code));
+    } on BackupException catch (e) {
+      if (mounted) showSnack(context, backupErrorText(context, e));
+    } catch (_) {
+      if (mounted) showSnack(context, driveErrorText(context, 'drive_error'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _backupNow() => _run(() async {
+        await ref.read(driveBackupServiceProvider).backupNow();
+        if (mounted) showSnack(context, context.tr('Backup saved to Google Drive'));
+      });
+
+  Future<void> _restore() async {
+    if (!await unlockOnce(context, ref)) return;
+    List<DriveFile> files = const [];
+    await _run(() async => files = await ref.read(driveBackupServiceProvider).listBackups());
+    if (!mounted) return;
+    if (files.isEmpty) return showSnack(context, context.tr('No backup found on Google Drive yet.'));
+    final fmt = ref.read(fmtProvider);
+    final pick = await showModalBottomSheet<DriveFile>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          ListTile(title: Text(c.tr('Choose a backup'), style: Theme.of(c).textTheme.titleMedium)),
+          for (final f in files)
+            ListTile(
+              leading: const Icon(Icons.cloud_download_outlined),
+              title: Text(f.createdAt != null ? fmt.dateTime(f.createdAt!.toLocal()) : f.name),
+              subtitle: f.sizeBytes != null ? Text('${(f.sizeBytes! / 1024).ceil()} KB') : null,
+              onTap: () => Navigator.pop(c, f),
+            ),
+        ]),
+      ),
+    );
+    if (pick == null || !mounted) return;
+    Uint8List? bytes;
+    await _run(() async => bytes = await ref.read(driveBackupServiceProvider).download(pick.id));
+    if (bytes == null || !mounted) return;
+    await showFormSheet<void>(context, (_) => _RestoreSheet(bytes: bytes!));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(driveBackupSettingsProvider).value ?? const DriveBackupSettings();
+    final fmt = ref.watch(fmtProvider);
+    final t = Theme.of(context);
+    String label(DriveSchedule d) => switch (d) {
+          DriveSchedule.off => context.tr('Only when I tap'),
+          DriveSchedule.daily => context.tr('Every day'),
+          DriveSchedule.weekly => context.tr('Every week'),
+        };
+    return SectionCard(
+      title: context.tr('Google Drive backup'),
+      icon: Icons.add_to_drive_outlined,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!s.connected) ...[
+          Text(context.tr(
+              'Save a locked backup to your own Google Drive, by button or automatically. Only Zahi Life can see these files, and nobody can open them without your password.')),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => showFormSheet<void>(context, (_) => const _DriveConnectSheet()),
+            icon: const Icon(Icons.link),
+            label: Text(context.tr('Connect Google Drive')),
+          ),
+        ] else ...[
+          Text(s.lastAt == null
+              ? context.tr('Connected. No Drive backup yet.')
+              : context.tr('Last Drive backup: {when}', {'when': fmt.dateTime(s.lastAt!)})),
+          if (s.lastError != null) ...[
+            const SizedBox(height: 6),
+            Text(driveErrorText(context, s.lastError), style: TextStyle(color: t.colorScheme.error)),
+          ],
+          const SizedBox(height: 12),
+          Text(context.tr('Automatic backup'), style: t.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final d in DriveSchedule.values)
+              ChoiceChip(
+                label: Text(label(d)),
+                selected: s.schedule == d,
+                onSelected: _busy ? null : (_) => _run(() => ref.read(driveBackupServiceProvider).setSchedule(d)),
+              ),
+          ]),
+          const SizedBox(height: 8),
+          Text(context.tr('Automatic backups run when you open the app and one is due. The newest 5 are kept.'),
+              style: t.textTheme.bodySmall),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _busy ? null : _backupNow,
+            icon: _busy
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.cloud_upload_outlined),
+            label: Text(context.tr('Back up now')),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _restore,
+            icon: const Icon(Icons.cloud_download_outlined),
+            label: Text(context.tr('Restore from Google Drive')),
+          ),
+          TextButton(
+            onPressed: _busy ? null : () => _run(() => ref.read(driveBackupServiceProvider).disconnect()),
+            child: Text(context.tr('Disconnect Google Drive')),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _DriveConnectSheet extends ConsumerStatefulWidget {
+  const _DriveConnectSheet();
+  @override
+  ConsumerState<_DriveConnectSheet> createState() => _DriveConnectSheetState();
+}
+
+class _DriveConnectSheetState extends ConsumerState<_DriveConnectSheet> {
+  final _pw = TextEditingController();
+  final _pw2 = TextEditingController();
+  DriveSchedule _schedule = DriveSchedule.weekly;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _pw.dispose();
+    _pw2.dispose();
+    super.dispose();
+  }
+
+  Future<void> _connect() async {
+    if (_pw.text.length < BackupService.minPasswordLength) {
+      return showSnack(context, context.tr('Use a password of at least 8 characters.'));
+    }
+    if (_pw.text != _pw2.text) return showSnack(context, context.tr('The two passwords do not match.'));
+    setState(() => _busy = true);
+    final svc = ref.read(driveBackupServiceProvider);
+    try {
+      await svc.connect(_pw.text, schedule: _schedule);
+      _pw.clear();
+      _pw2.clear();
+      await svc.backupNow();
+      if (mounted) {
+        showSnack(context, context.tr('Backup saved to Google Drive'));
+        Navigator.pop(context);
+      }
+    } on DriveBackupException catch (e) {
+      if (mounted) showSnack(context, driveErrorText(context, e.code));
+    } catch (_) {
+      if (mounted) showSnack(context, driveErrorText(context, 'drive_error'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(context.tr('Connect Google Drive'), style: t.textTheme.titleLarge),
+      const SizedBox(height: 8),
+      Text(context.tr(
+          'Choose a backup password. It stays locked on this phone for automatic backups. You will need it to restore on a new phone, so write it down somewhere safe.')),
+      const SizedBox(height: 12),
+      TextField(controller: _pw, obscureText: true, decoration: InputDecoration(labelText: context.tr('Backup password'))),
+      const SizedBox(height: 8),
+      TextField(controller: _pw2, obscureText: true, decoration: InputDecoration(labelText: context.tr('Type the password again'))),
+      const SizedBox(height: 12),
+      Text(context.tr('Automatic backup'), style: t.textTheme.titleSmall),
+      const SizedBox(height: 6),
+      SegmentedButton<DriveSchedule>(
+        segments: [
+          ButtonSegment(value: DriveSchedule.off, label: Text(context.tr('Only when I tap'))),
+          ButtonSegment(value: DriveSchedule.daily, label: Text(context.tr('Every day'))),
+          ButtonSegment(value: DriveSchedule.weekly, label: Text(context.tr('Every week'))),
+        ],
+        selected: {_schedule},
+        onSelectionChanged: (v) => setState(() => _schedule = v.first),
+      ),
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        onPressed: _busy ? null : _connect,
+        icon: _busy
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.login),
+        label: Text(context.tr('Sign in with Google and back up')),
+      ),
     ]);
   }
 }

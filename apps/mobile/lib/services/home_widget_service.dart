@@ -51,10 +51,20 @@ Future<void> refreshHomeWidget(Ref ref) async {
     final today = await ref.read(financeRepoProvider).todaySummary(now);
     final tasks = await ref.read(taskRepoProvider).countOpen(now: now);
     (Prayer, DateTime)? next;
+    final flags = await ref.read(flagsProvider.future);
     final s = await ref.read(islamSettingsProvider.future);
-    final calc = s.calculator;
+    final calc = flags.islam ? s.calculator : null;
     if (calc != null) {
       next = calc.forDate(now).nextAfter(now) ?? (Prayer.fajr, calc.forDate(now.add(const Duration(days: 1)))[Prayer.fajr]);
+    }
+    if (!flags.homeWidget) {
+      // Switched off by the admin: leave only the app name on the widget.
+      for (final k in ['w_spent', 'w_tasks', 'w_prayer', 'w_add']) {
+        await HomeWidget.saveWidgetData<String>(k, '');
+      }
+      await HomeWidget.saveWidgetData<String>('w_title', 'Zahi Life');
+      await HomeWidget.updateWidget(qualifiedAndroidName: 'pk.zahi.zahi_life.ZahiWidgetProvider');
+      return;
     }
     final lines = buildWidgetLines(l10n: l10n, fmt: fmt, spentTodayMinor: today.expenseMinor, openTasks: tasks, nextPrayer: next);
     await HomeWidget.saveWidgetData<String>('w_title', lines.title);

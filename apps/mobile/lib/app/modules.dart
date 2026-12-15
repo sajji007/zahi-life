@@ -30,8 +30,8 @@ class Modules {
     ModuleDef('documents', 'Documents', Icons.description_outlined, '/more/documents', flag: 'documents'),
     ModuleDef('tools', 'Tools', Icons.calculate_outlined, '/more/tools', flag: 'tools'),
     ModuleDef('reports', 'Reports', Icons.insights_outlined, '/reports'),
-    ModuleDef('islam', 'Prayer & Islam', Icons.mosque_outlined, '/more/islam', dashboardCard: true),
-    ModuleDef('health', 'Health & doctors', Icons.medical_services_outlined, '/more/health'),
+    ModuleDef('islam', 'Prayer & Islam', Icons.mosque_outlined, '/more/islam', flag: 'islam', dashboardCard: true),
+    ModuleDef('health', 'Health & doctors', Icons.medical_services_outlined, '/more/health', flag: 'health'),
   ];
 
   /// Modules added after the first release. They start switched on for

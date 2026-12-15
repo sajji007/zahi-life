@@ -36,6 +36,15 @@ android {
     }
 
     signingConfigs {
+        // A fixed key for test (debug) builds, so a new test APK installs over
+        // the old one and keeps the user's data, and Google sign-in can be set
+        // up once with its SHA-1. Not used for Play Store releases.
+        getByName("debug") {
+            storeFile = file("zahi-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keystorePropertiesFile.exists()) {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
