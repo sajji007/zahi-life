@@ -33,12 +33,20 @@ jobs:
           flutter-version: 3.50.3
           cache: true
       - run: flutter pub get
+      - name: Download the Quran text from Tanzil (unchanged; checked by a test)
+        run: bash ../../scripts/fetch_quran.sh
       - run: flutter analyze
       - run: flutter test
       - name: Check Urdu translations cover every screen string
         run: python3 ../../scripts/extract_strings.py --check assets/l10n/ur.json
       - name: Build debug APK (Google test ad IDs only)
-        run: flutter build apk --debug --target-platform android-arm64
+        # The admin backend address is empty until it is put online; the app
+        # then keeps its built-in defaults. Set repository variables
+        # ZAHI_SUPABASE_URL and ZAHI_SUPABASE_ANON_KEY (public key) to connect.
+        run: >-
+          flutter build apk --debug --target-platform android-arm64
+          --dart-define=ZAHI_SUPABASE_URL=${{ vars.ZAHI_SUPABASE_URL }}
+          --dart-define=ZAHI_SUPABASE_ANON_KEY=${{ vars.ZAHI_SUPABASE_ANON_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: zahi-life-debug-apk

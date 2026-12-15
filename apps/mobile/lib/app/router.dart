@@ -24,6 +24,7 @@ import '../features/backup/backup_screen.dart';
 import '../features/monetization/premium_screen.dart';
 import '../features/wellness/wellness_screen.dart';
 import '../features/islam/islam_screens.dart';
+import '../features/quran/quran_screens.dart';
 import '../features/health/health_screens.dart';
 import '../localization/l10n.dart';
 import 'providers.dart';
@@ -91,6 +92,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               r('islam', (_) => const IslamScreen(), routes: [
                 r('qibla', (_) => const QiblaScreen()),
                 r('tasbeeh', (_) => const TasbeehScreen()),
+                r('quran', (_) => const QuranScreen(), routes: [
+                  r(':surah', (s) => SurahScreen(
+                        surah: int.tryParse(s.pathParameters['surah'] ?? '') ?? 0,
+                        startAyah: int.tryParse(s.uri.queryParameters['ayah'] ?? '') ?? 1,
+                      )),
+                ]),
               ]),
               r('habits', (_) => const HabitsScreen()),
               r('tools', (_) => const ToolsScreen()),

@@ -153,6 +153,13 @@ class _IslamScreenState extends ConsumerState<IslamScreen> {
             Expanded(child: Tile3D(icon: Icons.explore, label: context.tr('Qibla'), color: _green, onTap: () => context.push('/more/islam/qibla'))),
             const SizedBox(width: 12),
             Expanded(child: Tile3D(icon: Icons.touch_app, label: context.tr('Tasbeeh'), color: _gold, onTap: () => context.push('/more/islam/tasbeeh'))),
+            // Shown only when the admin turns the Quran section on.
+            if (ref.watch(flagsProvider).value?.quran ?? false) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Tile3D(
+                      icon: Icons.menu_book, label: context.tr('Quran'), color: const Color(0xFF7C3AED), onTap: () => context.push('/more/islam/quran'))),
+            ],
           ]),
           ),
         ),
