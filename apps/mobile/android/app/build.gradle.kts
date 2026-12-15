@@ -16,7 +16,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "pk.zahi.zahi_life"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // some plugins need 37; targetSdk stays at Flutter default
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
