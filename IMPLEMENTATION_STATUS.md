@@ -10,7 +10,7 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 - `scripts/extract_strings.py --check`: every on-screen string passed to `tr()` has an Urdu translation (938 strings).
 - Admin panel: 13 Vitest tests pass; `vite build` succeeds.
 - Backend: the migration runs on Postgres 16 and 16 Row Level Security checks pass (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
-- **Not done here:** no Android SDK was available, so the Kotlin code has never been compiled, no APK was built, and nothing has been run on a phone or emulator. The CI workflow builds the debug APK once the code is on GitHub.
+- **Android build:** on 2026-12-15 GitHub Actions compiled the Kotlin code and built an arm64 debug APK (CI run 49500801909, artifact `zahi-life-debug-apk`, kept 14 days). Nothing has been run on a phone or emulator yet.
 
 ## Mobile app
 
@@ -27,7 +27,7 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | Notes and diary: checklists, tags, pin, lock, trash (30 days) | Built, tested | |
 | Shopping lists and templates, bought items to expenses | Built, tested | |
 | Reminders: notifications with Done/Snooze actions, repeats, history, reboot restore | Built, tested (logic) | Delivery timing needs a device. |
-| Location reminders (geofences, Kotlin) | Built | Kotlin not compiled yet; background location disclosure screen is in place. |
+| Location reminders (geofences, Kotlin) | Built | Kotlin compiles in CI; not tried on a phone; background location disclosure screen is in place. |
 | Voice assistant: English, Urdu, Roman Urdu commands, offline rule engine, editable preview, undo | Built, tested | Speech-to-text uses the phone's own recogniser. |
 | AI provider layer: local rules first, optional server proxy, daily limit | Built, tested | Online help is off: no proxy URL, no sign-in, flag off, needs consent. |
 | Wellness: water, steps (manual), sleep, weight, blood pressure/sugar log, medicine times | Built, tested | Personal tracking only, no diagnosis. No automatic step counter yet. |

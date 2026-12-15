@@ -8,4 +8,4 @@
 - Plans and ads in test mode only (Google test IDs, Play test products, both off by default).
 - Admin panel (React) with roles, second-factor sign-in, feature flags, plans, announcements and audit log.
 - Supabase migration with Row Level Security, purchase-check and AI-proxy edge functions (not deployed).
-- CI workflow that builds a debug APK and runs all tests.
+- CI workflow that builds a debug APK and runs all tests. First green build on GitHub after fixing a Kotlin typo, raising compileSdk to 37 and freeing runner disk space.
