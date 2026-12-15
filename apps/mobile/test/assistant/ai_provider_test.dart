@@ -36,7 +36,7 @@ void main() {
     final quota = AiQuota(db, dailyLimits: const {'free': 2});
     final r = AiRouter(local: LocalRuleProvider(defaultCurrency: 'PKR'), remote: remote, quota: quota);
     for (var i = 0; i < 3; i++) {
-      await r.interpret('qwerty $i', language: 'en');
+      await r.interpret('qwerty ${'abc'[i]}', language: 'en');
     }
     expect(remote.calls, 2);
     expect(await quota.usedToday('proxy'), 2);

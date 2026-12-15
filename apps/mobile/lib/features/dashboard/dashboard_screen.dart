@@ -7,10 +7,13 @@ import '../../app/modules.dart';
 import '../../app/providers.dart';
 import '../habits/habits_repository.dart';
 import '../habits/habits_screen.dart';
+import '../../core/branding.dart';
 import '../../core/dates.dart';
 import '../../database/app_database.dart';
 import '../../localization/l10n.dart';
 import '../../shared/brand_mark.dart';
+import '../../shared/depth.dart';
+import '../islam/islam_screens.dart';
 import '../../shared/format.dart';
 import '../../shared/live.dart';
 import '../../shared/widgets.dart';
@@ -45,9 +48,6 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
     final enabled = ref.watch(enabledModulesProvider);
-    final fmt = ref.watch(fmtProvider);
-    final now = DateTime.now();
-    final name = s.displayName?.trim();
     final cards = [
       for (final c in s.visibleCards)
         if (_cardModule[c] == null || moduleOn(enabled, _cardModule[c]!)) c,
@@ -60,14 +60,9 @@ class DashboardScreen extends ConsumerWidget {
           const BrandMark(size: 36),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                name == null || name.isEmpty ? context.tr(greetingFor(now)) : '${context.tr(greetingFor(now))}, $name',
-                style: Theme.of(context).textTheme.titleMedium,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(fmt.weekdayDate(now), style: Theme.of(context).textTheme.bodySmall),
-            ]),
+            child: Text(Brand.productName,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Brand.deepBlue),
+                overflow: TextOverflow.ellipsis),
           ),
         ]),
         actions: [
@@ -76,8 +71,11 @@ class DashboardScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 96),
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
         children: [
+          const _HeroHeader(),
+          SizedBox(height: gap),
+          if (moduleOn(enabled, 'islam')) ...[const NextPrayerCard(), SizedBox(height: gap)],
           for (final c in cards) ...[
             switch (c) {
               'tasks' => const _TasksCard(),
@@ -121,6 +119,7 @@ class _TasksCard extends ConsumerWidget {
     final repo = ref.watch(taskRepoProvider);
     final fmt = ref.watch(fmtProvider);
     return SectionCard(
+      accent: Brand.accentFor('tasks'),
       title: context.tr("Today's tasks"),
       icon: Icons.check_circle_outline,
       onTap: () => context.go('/planner'),
@@ -177,6 +176,7 @@ class _RemindersCard extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final fmt = ref.watch(fmtProvider);
     return SectionCard(
+      accent: Brand.accentFor('reminders'),
       title: context.tr('Upcoming reminders'),
       icon: Icons.alarm,
       onTap: () => context.push('/more/reminders'),
@@ -216,6 +216,7 @@ class _MoneyCard extends ConsumerWidget {
     final repo = ref.watch(financeRepoProvider);
     final fmt = ref.watch(fmtProvider);
     return SectionCard(
+      accent: Brand.accentFor('finance'),
       title: context.tr('Money'),
       icon: Icons.account_balance_wallet_outlined,
       onTap: () => context.push('/more/finance'),
@@ -250,6 +251,7 @@ class _BillsCard extends ConsumerWidget {
     final repo = ref.watch(financeRepoProvider);
     final fmt = ref.watch(fmtProvider);
     return SectionCard(
+      accent: Brand.accentFor('finance'),
       title: context.tr('Bills due this week'),
       icon: Icons.receipt_long_outlined,
       onTap: () => context.push('/more/finance/bills'),
@@ -279,6 +281,7 @@ class _ShoppingCard extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final repo = ref.watch(shoppingRepoProvider);
     return SectionCard(
+      accent: Brand.accentFor('shopping'),
       title: context.tr('Shopping'),
       icon: Icons.shopping_cart_outlined,
       onTap: () => context.push('/more/shopping'),
@@ -297,6 +300,7 @@ class _WellnessCard extends ConsumerWidget {
     final repo = ref.watch(wellnessRepoProvider);
     final goal = ref.watch(settingsProvider.select((s) => s.waterGoalMl));
     return SectionCard(
+      accent: Brand.accentFor('wellness'),
       title: context.tr('Water today'),
       icon: Icons.water_drop_outlined,
       onTap: () => context.push('/more/wellness'),
@@ -331,6 +335,7 @@ class _HabitsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(habitsRepoProvider);
     return SectionCard(
+      accent: Brand.accentFor('habits'),
       title: context.tr('Habits'),
       icon: Icons.repeat,
       onTap: () => context.push('/more/habits'),
@@ -364,28 +369,93 @@ class _QuickActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final large = ref.watch(settingsProvider).effectiveLargeIcons;
-    final actions = <(IconData, String, VoidCallback)>[
+    final actions = <(IconData, String, Color, VoidCallback)>[
       if (moduleOn(enabled, 'finance')) ...[
-        (Icons.remove_circle_outline, 'Expense', () => showTransactionSheet(context, ref)),
-        (Icons.add_circle_outline, 'Income', () => showTransactionSheet(context, ref, kind: 'income')),
+        (Icons.remove_circle_outline, 'Expense', Brand.rose, () => showTransactionSheet(context, ref)),
+        (Icons.add_circle_outline, 'Income', Brand.emerald, () => showTransactionSheet(context, ref, kind: 'income')),
       ],
-      if (moduleOn(enabled, 'tasks')) (Icons.add_task, 'Task', () => showTaskSheet(context, ref)),
-      if (moduleOn(enabled, 'reminders')) (Icons.alarm_add, 'Reminder', () => showReminderSheet(context, ref)),
-      if (moduleOn(enabled, 'notes')) (Icons.note_add_outlined, 'Note', () => openNoteEditor(context)),
-      if (moduleOn(enabled, 'shopping')) (Icons.add_shopping_cart, 'Shopping', () => context.push('/more/shopping')),
+      if (moduleOn(enabled, 'tasks')) (Icons.add_task, 'Task', Brand.royalBlue, () => showTaskSheet(context, ref)),
+      if (moduleOn(enabled, 'reminders')) (Icons.alarm_add, 'Reminder', Brand.orange, () => showReminderSheet(context, ref)),
+      if (moduleOn(enabled, 'notes')) (Icons.note_add_outlined, 'Note', Brand.amber, () => openNoteEditor(context)),
+      if (moduleOn(enabled, 'shopping')) (Icons.add_shopping_cart, 'Shopping', Brand.pink, () => context.push('/more/shopping')),
     ];
     if (actions.isEmpty) return const SizedBox.shrink();
-    return SectionCard(
-      title: context.tr('Quick add'),
-      icon: Icons.bolt,
-      child: Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final (icon, label, onTap) in actions)
-          ActionChip(
-            avatar: Icon(icon, size: large ? 26 : 18),
-            label: Text(context.tr(label)),
-            onPressed: onTap,
-          ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(context.tr('Quick add'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+        GridView.count(
+          crossAxisCount: large ? 2 : 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: large ? 1.4 : 1.05,
+          children: [
+            for (final (icon, label, color, onTap) in actions)
+              Tile3D(icon: icon, label: context.tr(label), color: color, onTap: onTap, large: large),
+          ],
+        ),
       ]),
+    );
+  }
+}
+
+/// Colourful top panel: greeting, date and a big 3D mic to speak a command.
+class _HeroHeader extends ConsumerWidget {
+  const _HeroHeader();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(settingsProvider);
+    final fmt = ref.watch(fmtProvider);
+    final now = DateTime.now();
+    final name = s.displayName?.trim();
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      child: Raised3D(
+        colors: Brand.heroGradient,
+        padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                name == null || name.isEmpty ? context.tr(greetingFor(now)) : '${context.tr(greetingFor(now))}, $name',
+                style: t.titleLarge?.copyWith(color: const Color(0xFFFFFFFF), fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(fmt.weekdayDate(now), style: t.bodyMedium?.copyWith(color: const Color(0xE6FFFFFF))),
+              const SizedBox(height: 10),
+              Text(context.tr('Tap the mic and say what you spent or need to do.'),
+                  style: t.bodySmall?.copyWith(color: const Color(0xD9FFFFFF))),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: context.tr('Speak a command'),
+            child: GestureDetector(
+              onTap: () => context.go('/assistant?listen=1'),
+              child: Container(
+                width: 74,
+                height: 74,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const RadialGradient(
+                    center: Alignment(-0.35, -0.45),
+                    colors: [Color(0xFFFFFFFF), Color(0xFFE0E7FF)],
+                  ),
+                  boxShadow: [BoxShadow(color: const Color(0xFF000000).withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 8))],
+                ),
+                child: const Icon(Icons.mic, size: 38, color: Brand.indigo),
+              ),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -35,7 +35,9 @@ class AppTheme {
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: 3,
+        shadowColor: Brand.indigo.withValues(alpha: 0.18),
+        surfaceTintColor: Colors.transparent,
         color: scheme.surface,
         shape: RoundedRectangleBorder(borderRadius: radius),
         margin: const EdgeInsets.symmetric(vertical: 6),
@@ -48,13 +50,29 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 48),
+          elevation: 3,
+          shadowColor: Brand.indigo.withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: isLight ? const Color(0xFFE0E7FF) : const Color(0xFF312E81),
+        backgroundColor: isLight ? Brand.white : const Color(0xFF111827),
+        elevation: 8,
+        shadowColor: Brand.indigo.withValues(alpha: 0.25),
+        surfaceTintColor: Colors.transparent,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((st) => IconThemeData(
+              size: largeIcons ? 30 : 24,
+              color: st.contains(WidgetState.selected) ? Brand.indigo : (isLight ? const Color(0xFF64748B) : const Color(0xFF94A3B8)),
+            )),
+        labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(
+              fontWeight: st.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+              color: st.contains(WidgetState.selected) ? Brand.indigo : null,
+            )),
       ),
+      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+      listTileTheme: ListTileThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: Brand.green,
         foregroundColor: Brand.white,

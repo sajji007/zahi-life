@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/islam/islam_settings.dart';
 import '../features/reminders/reminder_actions.dart';
 import '../services/notification_service.dart';
 import 'providers.dart';
@@ -62,7 +63,11 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
     final ctx = rootNavigatorKey.currentContext;
     if (ctx == null) return;
     final router = ref.read(routerProvider);
-    router.go(payload.startsWith('rem|') ? '/more/reminders' : '/home');
+    router.go(payload.startsWith('rem|')
+        ? '/more/reminders'
+        : payload.startsWith('prayer|')
+            ? '/more/islam'
+            : '/home');
   }
 
   Future<void> _onAction(NotificationAction a) async {
@@ -95,6 +100,7 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
       await notif.refreshExactAlarmState();
       await ref.read(reminderRepoProvider).recoverMissed();
       await ref.read(reminderSchedulerProvider).sync();
+      await ref.read(prayerAlertSyncProvider)();
       await ref.read(geofenceServiceProvider).importEvents();
     } catch (_) {
       // Housekeeping problems show on the reminders health card instead.

@@ -41,6 +41,8 @@ class NotificationChannels {
       description: 'Your reminders, tasks and bills', importance: Importance.high);
   static const medicine = AndroidNotificationChannel('medicine', 'Medicine reminders',
       description: 'Medicine times you set', importance: Importance.max);
+  static const prayer = AndroidNotificationChannel('prayer', 'Prayer times',
+      description: 'Alerts at the prayer times you choose', importance: Importance.high);
   static const general = AndroidNotificationChannel('general', 'General',
       description: 'Daily briefing and app notices', importance: Importance.defaultImportance);
 }
@@ -86,7 +88,7 @@ class NotificationService implements NotificationGateway {
     );
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) {
-      for (final c in const [NotificationChannels.reminders, NotificationChannels.medicine, NotificationChannels.general]) {
+      for (final c in const [NotificationChannels.reminders, NotificationChannels.medicine, NotificationChannels.prayer, NotificationChannels.general]) {
         await android.createNotificationChannel(c);
       }
       _exactAllowed = await android.canScheduleExactNotifications() ?? false;
@@ -145,6 +147,7 @@ class NotificationService implements NotificationGateway {
             AndroidNotificationAction('snooze', 'Snooze 10 min', cancelNotification: true),
             AndroidNotificationAction('open', 'Open', showsUserInterface: true, cancelNotification: true),
           ],
+        'prayer' => const [],
         _ => const [
             AndroidNotificationAction('done', 'Done', cancelNotification: true),
             AndroidNotificationAction('snooze', 'Snooze 10 min', cancelNotification: true),
@@ -155,7 +158,11 @@ class NotificationService implements NotificationGateway {
   @override
   Future<void> schedule(PlannedNotification n) async {
     if (!_ready) return;
-    final channel = n.kind == 'medication' ? NotificationChannels.medicine : NotificationChannels.reminders;
+    final channel = switch (n.kind) {
+      'medication' => NotificationChannels.medicine,
+      'prayer' => NotificationChannels.prayer,
+      _ => NotificationChannels.reminders,
+    };
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         channel.id,

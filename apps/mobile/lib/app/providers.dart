@@ -6,6 +6,7 @@ import '../core/feature_flags.dart';
 import '../database/app_database.dart';
 import '../features/assistant/command_executor.dart';
 import '../features/finance/finance_repository.dart';
+import '../features/islam/prayer_alerts.dart';
 import '../features/notes/notes_repository.dart';
 import '../features/places/places_repository.dart';
 import '../features/reminders/reminder_planner.dart';
@@ -42,8 +43,9 @@ final wellnessRepoProvider = Provider((ref) => WellnessRepository(ref.watch(data
 final systemServiceProvider = Provider((ref) => SystemService());
 final geofenceServiceProvider = Provider((ref) => GeofenceService(ref.watch(placesRepoProvider)));
 
-final reminderSchedulerProvider = Provider((ref) =>
-    ReminderScheduler(ref.watch(reminderRepoProvider), ref.watch(notificationServiceProvider)));
+final reminderSchedulerProvider = Provider((ref) => ReminderScheduler(
+    ref.watch(reminderRepoProvider), ref.watch(notificationServiceProvider),
+    reservedIds: PrayerAlerts.reservedIds));
 
 class SettingsNotifier extends Notifier<AppSettings> {
   @override

@@ -181,4 +181,36 @@ void main() {
     expect(p.intent, Intent.searchRecords);
     expect(p.description, 'petrol');
   });
+
+  group('Phone test sentences (Dec 15)', () {
+    for (final t in [
+      '6250 ki shopping Ki Hai General Store se',
+      '6250 ki shopping ki hha generel store se',
+      '6250 ki shopping ki hai nasht aur se isko add kar do',
+    ]) {
+      test(t, () {
+        final p = engine.parse(t);
+        expect(p.intent, Intent.addExpense);
+        expect(p.amount, 6250);
+        expect(p.category, anyOf('shopping', 'groceries'));
+      });
+    }
+    test('description keeps the shop name', () {
+      final p = engine.parse('6250 ki shopping Ki Hai General Store se');
+      expect(p.description, contains('general store'));
+    });
+    test('500 ka petrol liya', () {
+      final p = engine.parse('500 ka petrol liya');
+      expect(p.intent, Intent.addExpense);
+      expect(p.category, 'fuel');
+    });
+    test('amount alone becomes a guessed expense', () {
+      final p = engine.parse('1200 Ali bhai');
+      expect(p.intent, Intent.addExpense);
+      expect(p.assumptions, contains('kind:expense_guess'));
+    });
+    test('future shopping stays a shopping list item', () {
+      expect(engine.parse('kal doodh aur anday lene hain').intent, Intent.addShoppingItem);
+    });
+  });
 }

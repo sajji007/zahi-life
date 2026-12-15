@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/branding.dart';
+import '../../shared/depth.dart';
 import '../../localization/l10n.dart';
 import '../monetization/ads.dart';
 
@@ -19,24 +21,17 @@ class MoreScreen extends ConsumerWidget {
           crossAxisCount: large ? 2 : 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: large ? 1.3 : 1,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
+          childAspectRatio: large ? 1.3 : 0.95,
           children: [
             for (final m in modules)
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => context.push(m.route),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(m.icon, size: large ? 40 : 30, color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(height: 8),
-                      Text(context.tr(m.title), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ]),
-                  ),
-                ),
+              Tile3D(
+                icon: m.icon,
+                label: context.tr(m.title),
+                color: Brand.accentFor(m.key),
+                large: large,
+                onTap: () => context.push(m.route),
               ),
           ],
         ),

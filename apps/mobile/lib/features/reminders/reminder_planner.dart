@@ -12,6 +12,7 @@ class PlannedNotification {
     required this.title,
     required this.kind,
     this.body,
+    this.payloadOverride,
   });
   final int id;
   final String reminderId;
@@ -20,9 +21,10 @@ class PlannedNotification {
   final String title;
   final String? body;
   final String kind;
+  final String? payloadOverride;
 
   /// Payload carried by the notification so actions know what they act on.
-  String get payload => 'rem|$reminderId|${occurrence.millisecondsSinceEpoch}';
+  String get payload => payloadOverride ?? 'rem|$reminderId|${occurrence.millisecondsSinceEpoch}';
 
   static (String, DateTime)? parsePayload(String? p) {
     if (p == null) return null;

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/branding.dart';
 import '../localization/l10n.dart';
+import 'depth.dart';
 
 void showSnack(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
   final m = ScaffoldMessenger.maybeOf(context);
@@ -63,38 +64,53 @@ Future<DateTime?> pickDateTime(BuildContext context, {DateTime? initial, bool wi
 }
 
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, this.title, this.icon, this.action, required this.child, this.onTap, this.padding});
+  const SectionCard({super.key, this.title, this.icon, this.action, required this.child, this.onTap, this.padding, this.accent});
   final String? title;
   final IconData? icon;
   final Widget? action;
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
+  /// Colour for the icon bubble, top strip and shadow. Defaults to the theme colour.
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Card(
+    final c = accent ?? t.colorScheme.primary;
+    final r = BorderRadius.circular(20);
+    return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(children: [
-                    if (icon != null) ...[Icon(icon, color: t.colorScheme.primary), const SizedBox(width: 8)],
-                    Expanded(child: Text(title!, style: t.textTheme.titleMedium)),
-                    ?action,
-                  ]),
-                ),
-              child,
-            ],
+      decoration: BoxDecoration(
+        color: t.colorScheme.surface,
+        borderRadius: r,
+        boxShadow: Depth.shadow(c, strength: 0.6),
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: c, width: 4))),
+              padding: padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (title != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(children: [
+                        if (icon != null) ...[Bubble3D(icon: icon!, color: c, size: 34), const SizedBox(width: 10)],
+                        Expanded(child: Text(title!, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                        ?action,
+                      ]),
+                    ),
+                  child,
+                ],
+              ),
+            ),
           ),
         ),
       ),

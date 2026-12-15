@@ -219,7 +219,7 @@ class SettingsRepository {
     var i = 0;
     for (final k in Modules.keys) {
       final r = byKey[k];
-      out.add(ModuleState(k, r?.enabled ?? false, r?.position ?? (100 + i), r?.dashboardVisible ?? true));
+      out.add(ModuleState(k, r?.enabled ?? (rows.isNotEmpty && Modules.addedLater.contains(k)), r?.position ?? (100 + i), r?.dashboardVisible ?? true));
       i++;
     }
     out.sort((a, b) => a.position.compareTo(b.position));

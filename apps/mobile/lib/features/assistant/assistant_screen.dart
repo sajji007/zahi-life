@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Intent;
 
+import '../../core/branding.dart';
+
 import '../../app/providers.dart';
 import '../../localization/l10n.dart';
 import '../../shared/format.dart';
@@ -48,6 +50,7 @@ String _assumptionText(BuildContext c, String a) {
     'date:day_after_tomorrow' => c.tr('"Parson" read as the day after tomorrow'),
     'date:day_before_yesterday' => c.tr('"Parson" read as the day before yesterday'),
     'glass:250ml' => c.tr('One glass counted as 250 ml'),
+    'kind:expense_guess' => c.tr('You said an amount, so I took it as money spent. Change it if it is something else.'),
     _ => a,
   };
 }
@@ -210,9 +213,20 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       height: large ? 128 : 104,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _listening ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary,
+                        gradient: RadialGradient(
+                          center: const Alignment(-0.35, -0.45),
+                          colors: _listening
+                              ? const [Color(0xFFFF8A8A), Brand.rose, Color(0xFF9F1239)]
+                              : const [Color(0xFF8DA8FF), Brand.indigo, Color(0xFF312E81)],
+                          stops: const [0, 0.55, 1],
+                        ),
                         boxShadow: [
-                          if (_listening) BoxShadow(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4), blurRadius: 24, spreadRadius: 6),
+                          BoxShadow(
+                            color: (_listening ? Brand.rose : Brand.indigo).withValues(alpha: 0.45),
+                            blurRadius: _listening ? 30 : 20,
+                            spreadRadius: _listening ? 8 : 1,
+                            offset: const Offset(0, 10),
+                          ),
                         ],
                       ),
                       child: Icon(_listening ? Icons.stop : Icons.mic, size: large ? 56 : 44, color: Colors.white),

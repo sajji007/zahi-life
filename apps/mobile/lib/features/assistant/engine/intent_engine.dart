@@ -30,7 +30,20 @@ class IntentEngine {
     'sadqa': 'charity', 'zakat': 'charity', 'khairat': 'charity', 'charity': 'charity', 'donation': 'charity',
     'rickshaw': 'transport', 'bus': 'transport', 'taxi': 'transport', 'uber': 'transport', 'careem': 'transport',
     'kapray': 'shopping', 'clothes': 'shopping', 'shoes': 'shopping', 'joote': 'shopping',
+    'shopping': 'shopping', 'mart': 'groceries', 'kiryana': 'groceries', 'karyana': 'groceries',
+    'saman': 'groceries', 'samaan': 'groceries', 'sauda': 'groceries', 'general': 'groceries',
   };
+
+  /// Words that clearly mean money went out.
+  static const _spendWords = {
+    'kharch', 'kharcha', 'kharchay', 'kharche', 'spent', 'spend', 'expense', 'paid', 'diye', 'diya', 'lagaye',
+    'lagaya', 'lage', 'laga', 'kharida', 'kharidi', 'kharide', 'khareeda', 'khareedi', 'khareede', 'bought',
+    'payment', 'pay', 'bhara', 'bhari', 'bhare',
+  };
+
+  /// Words that mean money went out only when an amount is also said
+  /// ("6250 ki shopping ki", "500 ka petrol liya").
+  static const _softSpendWords = {'shopping', 'liya', 'liye', 'li', 'lia', 'kiya', 'kiye', 'ki'};
 
   static const _placeWords = {
     'ghar': 'home', 'home': 'home', 'house': 'home', 'office': 'office', 'daftar': 'office', 'work': 'office',
@@ -243,7 +256,7 @@ class IntentEngine {
     final reachWords = any(['pohanch', 'reach', 'arrive', 'arriving', 'leave', 'leaving', 'nikal', 'nikloon', 'nikalte', 'exit', 'get']) &&
         (has('pohanch') || has('reach') || has('arrive') || has('arriving') || has('leave') || has('leaving') || has('nikal') || has('nikalte') || has('nikloon') || has('exit') || phrase('get to'));
     final placeIdx = tokens.indexWhere(_placeWords.containsKey);
-    final shoppingVerb = any(['leni', 'lena', 'lane', 'lana', 'khareedna', 'kharidna', 'khareedni', 'buy', 'purchase']) || phrase('shopping list');
+    final shoppingVerb = any(['leni', 'lena', 'lene', 'lane', 'lana', 'khareedna', 'kharidna', 'khareedni', 'buy', 'purchase']) || phrase('shopping list');
     final drinkWords = any(['piya', 'piye', 'pi', 'drank', 'drink', 'drunk', 'glass', 'glasses', 'ml']);
     final debtReceivable = (has('se') && any(['lene', 'lena', 'leni']) && amount != null) || phrase('owes me') || has('lent') ||
         phrase('udhaar diya') || phrase('qarz diya');
@@ -270,7 +283,7 @@ class IntentEngine {
       intent = Intent.recordWeight;
     } else if (any(['mili', 'mile', 'mila', 'received', 'income', 'salary', 'tankhwah', 'kamaye', 'earned', 'kamai']) || phrase('got paid')) {
       intent = Intent.addIncome;
-    } else if (any(['kharch', 'spent', 'spend', 'expense', 'kharche', 'paid', 'diye', 'lagaye']) && !reminderWords) {
+    } else if ((any(_spendWords) || (amount != null && any(_softSpendWords) && !shoppingVerb)) && !reminderWords) {
       intent = Intent.addExpense;
     } else if (reminderWords) {
       intent = Intent.addReminder;
@@ -283,6 +296,12 @@ class IntentEngine {
     } else if (amount != null && tokens.any(_categoryWords.containsKey)) {
       intent = Intent.addExpense;
       confidence = 0.6;
+    } else if (amount != null) {
+      // An amount with nothing else recognised is most often money spent.
+      // The preview lets the person change it before anything is saved.
+      intent = Intent.addExpense;
+      confidence = 0.5;
+      assumptions.add('kind:expense_guess');
     } else {
       intent = Intent.unknown;
       confidence = 0;
@@ -326,8 +345,9 @@ class IntentEngine {
           category = any(['salary', 'tankhwah']) ? 'salary' : null;
         }
         description = rest(extraStop: {
-          'kharch', 'kiye', 'kiya', 'spent', 'spend', 'expense', 'kharche', 'paid', 'diye', 'lagaye', 'mili', 'mile',
+          ..._spendWords, 'kiye', 'kiya', 'liya', 'liye', 'lia', 'mili', 'mile',
           'mila', 'received', 'income', 'kamaye', 'earned', 'kamai', 'on', 'par', 'pe', 'for',
+          'hai', 'hain', 'ki', 'ka', 'ke', 'isko', 'isay', 'ise', 'add', 'kar', 'karo', 'do', 'dein', 'likho', 'likh',
         });
         if (amount == null) missing.add('amount');
         date ??= today;
@@ -364,7 +384,7 @@ class IntentEngine {
       case Intent.addShoppingItem:
         final normFor = norm.replaceAllMapped(RegExp(r'(\S+) ke liye'), (m) => '');
         final chunkSource = normFor.split(' ').where((t) => t.isNotEmpty).toList();
-        final stop = {'leni', 'lena', 'lane', 'lana', 'khareedna', 'kharidna', 'khareedni', 'buy', 'purchase', 'hai', 'hain', 'to', 'add', 'shopping', 'list', 'mujhe', 'need', 'i', 'please', 'kal', 'aaj', 'subah', 'shaam', 'raat', 'tomorrow', 'today', 'my', 'the', 'in'};
+        final stop = {'leni', 'lena', 'lene', 'lane', 'lana', 'khareedna', 'kharidna', 'khareedni', 'buy', 'purchase', 'hai', 'hain', 'to', 'add', 'shopping', 'list', 'mujhe', 'need', 'i', 'please', 'kal', 'aaj', 'subah', 'shaam', 'raat', 'tomorrow', 'today', 'my', 'the', 'in'};
         final chunk = <String>[];
         void flush() {
           while (chunk.isNotEmpty && (stop.contains(chunk.first) || _fillers.contains(chunk.first))) {
