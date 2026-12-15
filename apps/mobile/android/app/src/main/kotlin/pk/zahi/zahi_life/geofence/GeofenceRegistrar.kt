@@ -39,10 +39,10 @@ object GeofenceRegistrar {
     fun registerAll(context: Context, store: GeofenceStore, done: (String) -> Unit) {
         val client = LocationServices.getGeofencingClient(context)
         val pi = pendingIntent(context)
-        client.removeGeofences(pi).addCompleteListener {
+        client.removeGeofences(pi).addOnCompleteListener {
             val fences = store.fences().filter { !(it.oneTime && it.lastTriggered != null) }.take(MAX_FENCES)
-            if (fences.isEmpty()) { done("cleared"); return@addCompleteListener }
-            if (!hasFine(context) || !hasBackground(context)) { done("permission_missing"); return@addCompleteListener }
+            if (fences.isEmpty()) { done("cleared"); return@addOnCompleteListener }
+            if (!hasFine(context) || !hasBackground(context)) { done("permission_missing"); return@addOnCompleteListener }
             val list = fences.map { f ->
                 val type = when (f.transition) {
                     "exit" -> Geofence.GEOFENCE_TRANSITION_EXIT
