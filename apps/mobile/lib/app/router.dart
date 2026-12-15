@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/assistant/assistant_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
+import '../features/finance/bank_sms_screen.dart';
 import '../features/finance/finance_screens.dart';
 import '../features/more/more_screen.dart';
 import '../features/notes/notes_screens.dart';
@@ -77,6 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 r('bills', (_) => const BillsScreen()),
                 r('subscriptions', (_) => const SubscriptionsScreen()),
                 r('accounts', (_) => const AccountsScreen()),
+                r('sms', (_) => const BankSmsScreen()),
               ]),
               r('reminders', (_) => const RemindersScreen()),
               r('shopping', (_) => const ShoppingListsScreen(), routes: [

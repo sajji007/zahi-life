@@ -38,7 +38,13 @@ class FinanceScreen extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Money'))),
+      appBar: AppBar(title: Text(context.tr('Money')), actions: [
+        IconButton(
+          tooltip: context.tr('Add from bank SMS'),
+          icon: const Icon(Icons.sms_outlined),
+          onPressed: () => context.push('/more/finance/sms'),
+        ),
+      ]),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showTransactionSheet(context, ref),
         icon: const Icon(Icons.add),
