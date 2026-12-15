@@ -1,0 +1,16 @@
+name: Quran text check
+
+# Manual check that the Tanzil download works and prints its SHA-256.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/fetch_quran.sh
+      - run: head -3 apps/mobile/assets/quran/quran-uthmani.txt; tail -3 apps/mobile/assets/quran/quran-uthmani.txt | cut -c1-200

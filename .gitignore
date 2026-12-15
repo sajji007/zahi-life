@@ -21,3 +21,4 @@ backend/supabase/.temp/
 
 # Debug-only signing key for test APKs (not secret; never used for Play releases)
 !apps/mobile/android/app/zahi-debug.keystore
+apps/mobile/assets/quran/quran-uthmani.txt
