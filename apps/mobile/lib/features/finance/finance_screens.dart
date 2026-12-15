@@ -29,6 +29,27 @@ class FinanceOverview {
   final List<int> series;
 }
 
+/// The Money screen with the add-expense sheet opened once, for the home
+/// screen widget's "+ Expense" button.
+class FinanceAddOnOpen extends ConsumerStatefulWidget {
+  const FinanceAddOnOpen({super.key});
+  @override
+  ConsumerState<FinanceAddOnOpen> createState() => _FinanceAddOnOpenState();
+}
+
+class _FinanceAddOnOpenState extends ConsumerState<FinanceAddOnOpen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showTransactionSheet(context, ref);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const FinanceScreen();
+}
+
 class FinanceScreen extends ConsumerWidget {
   const FinanceScreen({super.key});
 

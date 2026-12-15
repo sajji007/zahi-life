@@ -68,6 +68,7 @@ dependencies:
   hijri: ^3.0.1
   sensors_plus: ^7.1.1
   url_launcher: ^6.3.3
+  home_widget: ^0.11.0
 
 dev_dependencies:
   flutter_test:

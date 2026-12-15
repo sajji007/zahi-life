@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/islam/islam_settings.dart';
 import '../features/reminders/reminder_actions.dart';
+import '../services/home_widget_service.dart';
 import '../services/notification_service.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -29,6 +31,7 @@ class AppLifecycleHooks extends ConsumerStatefulWidget {
 
 class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with WidgetsBindingObserver {
   StreamSubscription<NotificationAction>? _sub;
+  StreamSubscription<Uri?>? _widgetSub;
   bool _running = false;
 
   @override
@@ -40,12 +43,19 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
       await _housekeeping();
       final payload = await ref.read(notificationServiceProvider).launchPayload();
       if (payload != null) _openFor(payload);
+      try {
+        _openWidgetLink(await HomeWidget.initiallyLaunchedFromHomeWidget());
+        _widgetSub = HomeWidget.widgetClicked.listen(_openWidgetLink);
+      } catch (_) {
+        // no home screen widget support on this platform
+      }
     });
   }
 
   @override
   void dispose() {
     _sub?.cancel();
+    _widgetSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -53,6 +63,15 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _housekeeping();
+    if (state == AppLifecycleState.paused && ref.read(settingsProvider).onboarded) {
+      ref.read(homeWidgetRefreshProvider)();
+    }
+  }
+
+  void _openWidgetLink(Uri? uri) {
+    final route = routeForWidgetUri(uri);
+    if (route == null || !ref.read(settingsProvider).onboarded) return;
+    ref.read(routerProvider).go(route);
   }
 
   @override
@@ -101,6 +120,7 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
       await ref.read(reminderRepoProvider).recoverMissed();
       await ref.read(reminderSchedulerProvider).sync();
       await ref.read(prayerAlertSyncProvider)();
+      await ref.read(homeWidgetRefreshProvider)();
       await ref.read(geofenceServiceProvider).importEvents();
     } catch (_) {
       // Housekeeping problems show on the reminders health card instead.

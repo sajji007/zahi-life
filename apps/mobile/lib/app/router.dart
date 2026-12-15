@@ -70,7 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [r('/reports', (_) => const ReportsScreen())]),
           StatefulShellBranch(routes: [
             r('/more', (_) => const MoreScreen(), routes: [
-              r('finance', (_) => const FinanceScreen(), routes: [
+              r('finance', (s) => s.uri.queryParameters['add'] == 'expense' ? const FinanceAddOnOpen() : const FinanceScreen(), routes: [
                 r('transactions', (_) => const TransactionsScreen()),
                 r('budgets', (_) => const BudgetsScreen()),
                 r('debts', (_) => const DebtsScreen()),

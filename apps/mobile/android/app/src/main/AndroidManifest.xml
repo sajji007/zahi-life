@@ -46,6 +46,12 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Taps on the home screen widget open the app here -->
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.LAUNCH"/>
+            </intent-filter>
+            <!-- Widget links are handled by the app itself, not as routes -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Local notifications (flutter_local_notifications) -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
@@ -58,6 +64,13 @@
             </intent-filter>
         </receiver>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
+        <!-- Home screen widget -->
+        <receiver android:exported="false" android:name=".ZahiWidgetProvider">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zahi_widget_info"/>
+        </receiver>
         <!-- Location reminders (native geofencing) -->
         <receiver android:exported="false" android:name=".geofence.GeofenceBroadcastReceiver"/>
         <receiver android:exported="false" android:name=".geofence.BootReceiver">
