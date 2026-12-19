@@ -25,6 +25,7 @@ import '../features/monetization/premium_screen.dart';
 import '../features/wellness/wellness_screen.dart';
 import '../features/account/account_screen.dart';
 import '../features/family/family_screen.dart';
+import '../features/finance/money_import_screen.dart';
 import '../features/islam/islam_screens.dart';
 import '../features/quran/quran_screens.dart';
 import '../features/health/health_screens.dart';
@@ -82,6 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 r('subscriptions', (_) => const SubscriptionsScreen()),
                 r('accounts', (_) => const AccountsScreen()),
                 r('sms', (_) => const BankSmsScreen()),
+                r('import', (_) => const MoneyImportScreen()),
               ]),
               r('reminders', (_) => const RemindersScreen()),
               r('shopping', (_) => const ShoppingListsScreen(), routes: [
