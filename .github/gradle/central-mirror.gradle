@@ -1,0 +1,21 @@
+// CI only: try Google's copy of Maven Central first, so a busy Maven Central
+// (HTTP 429 "Too Many Requests" for shared CI machines) does not stop the build.
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def putMirrorFirst = { RepositoryHandler repos ->
+    if (repos.findByName('CentralMirror') != null) return
+    def m = repos.maven { name = 'CentralMirror'; url = MIRROR }
+    repos.remove(m)
+    repos.add(0, m)
+}
+
+settingsEvaluated { settings ->
+    def repos = settings.pluginManagement.repositories
+    if (repos.isEmpty()) repos.gradlePluginPortal()
+    putMirrorFirst(repos)
+}
+
+allprojects {
+    putMirrorFirst(buildscript.repositories)
+    putMirrorFirst(repositories)
+}

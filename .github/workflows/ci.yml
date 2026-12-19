@@ -39,6 +39,8 @@ jobs:
       - run: flutter test
       - name: Check Urdu translations cover every screen string
         run: python3 ../../scripts/extract_strings.py --check assets/l10n/ur.json
+      - name: Use Google's copy of Maven Central first (avoids rate limits)
+        run: mkdir -p ~/.gradle/init.d && cp ../../.github/gradle/central-mirror.gradle ~/.gradle/init.d/
       - name: Build debug APK (Google test ad IDs only)
         # The admin backend address is empty until it is put online; the app
         # then keeps its built-in defaults. Set repository variables
