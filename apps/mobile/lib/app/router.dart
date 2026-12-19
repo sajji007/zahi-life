@@ -23,6 +23,8 @@ import '../features/documents/documents_screen.dart';
 import '../features/backup/backup_screen.dart';
 import '../features/monetization/premium_screen.dart';
 import '../features/wellness/wellness_screen.dart';
+import '../features/account/account_screen.dart';
+import '../features/family/family_screen.dart';
 import '../features/islam/islam_screens.dart';
 import '../features/quran/quran_screens.dart';
 import '../features/health/health_screens.dart';
@@ -89,6 +91,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               r('places', (_) => const PlacesScreen()),
               r('wellness', (_) => const WellnessScreen()),
               r('health', (_) => const HealthScreen()),
+              r('account', (_) => const AccountScreen()),
+              r('family', (_) => const FamilyScreen()),
               r('islam', (_) => const IslamScreen(), routes: [
                 r('qibla', (_) => const QiblaScreen()),
                 r('tasbeeh', (_) => const TasbeehScreen()),

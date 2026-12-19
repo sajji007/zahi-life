@@ -13,12 +13,13 @@ import '../onboarding/onboarding_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../security/lock_screen.dart';
 
-const appVersion = '0.2.0';
+const appVersion = '0.3.0';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flags = ref.watch(flagsProvider).value;
     Widget item(IconData icon, String title, String route, [String? sub]) => ListTile(
           leading: Icon(icon),
           title: Text(context.tr(title)),
@@ -36,6 +37,10 @@ class SettingsScreen extends StatelessWidget {
         item(Icons.lock_outline, 'Security', '/more/settings/security', 'PIN, fingerprint, app lock'),
         item(Icons.notifications_active_outlined, 'Reminders and battery', '/more/settings/reminders'),
         item(Icons.backup_outlined, 'Backup and restore', '/more/settings/backup', 'Encrypted copy of your data'),
+        if (flags?.accountSignIn ?? false)
+          item(Icons.cloud_outlined, 'Account and cloud', '/more/account', 'Sign in, cloud copy, family sharing'),
+        if (flags?.dataImport ?? true)
+          item(Icons.upload_file_outlined, 'Import money data', '/more/finance/import', 'From Hysab Kytab, CSV or Excel'),
         item(Icons.privacy_tip_outlined, 'Privacy and data', '/more/settings/privacy'),
         item(Icons.workspace_premium_outlined, 'Plans', '/more/settings/plans'),
         item(Icons.info_outline, 'About Zahi Life', '/more/settings/about'),

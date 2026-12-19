@@ -232,6 +232,11 @@ class _CreateBackupSheetState extends ConsumerState<_CreateBackupSheet> {
   }
 }
 
+/// Opens the restore preview for a backup file that came from elsewhere
+/// (Google Drive, cloud copy).
+Future<void> showRestoreFromBytes(BuildContext context, Uint8List bytes) =>
+    showFormSheet<void>(context, (_) => _RestoreSheet(bytes: bytes));
+
 class _RestoreSheet extends ConsumerStatefulWidget {
   const _RestoreSheet({required this.bytes});
   final Uint8List bytes;
