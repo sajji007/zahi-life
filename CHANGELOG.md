@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-19 (test build, not released)
+- New 3D look on every screen: gradient top bars with rounded corners, raised cards that fade in, softer fields, buttons, dialogs and sheets, smooth page changes, and a new 3D app icon (adaptive on Android 8+).
+- Urdu PDF reports with the Noto Naskh Arabic font, laid out right to left.
+- Automatic step counting from the phone's step sensor, read about every 30 minutes after the user turns it on; typed entries are never replaced.
+- App-made texts such as "Every 3 days" and vehicle or document reminder titles now follow the app language.
+- Import money data from Hysab Kytab exports, bank statements, CSV or Excel (.xlsx), with a preview and no duplicates on a second import.
+- Admin roll-out share (for example 30% of phones) is applied per install.
+- Account sign-in by email code, cloud copy (locked backup in your account) and family sharing (shared shopping and expense lists, locked with a family key). All three are switched off until the backend is online.
+- Backend: migration 3 adds the switches, roll-out in app_config, and tables with access rules for cloud copies and families; 17 new database checks.
+
 ## 0.2.0 — 2026-12-15 (test build, not released)
 - Voice and typed commands: "6250 ki shopping" style money sentences now work; amount-only sentences are offered as an expense to confirm.
 - Colourful look with soft 3D cards, tiles and a gradient home header.

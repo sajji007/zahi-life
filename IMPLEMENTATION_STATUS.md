@@ -1,15 +1,15 @@
 # Implementation status
 
-Last updated: 2026-12-15. Version 0.2.0 (second test build, not released).
+Last updated: 2026-12-19. Version 0.3.0 (third test build, not released).
 
 Legend: **Built** = code exists and is wired into the app. **Tested** = automated tests ran and passed in this environment. **Device** = checked on a real Android phone (none yet).
 
 ## How it was checked
 - `flutter analyze`: no issues.
-- `flutter test`: 185 tests pass and 1 is skipped on this machine (the Quran file check, which runs in CI where the Tanzil file is downloaded).
+- `flutter test`: 205 tests pass and 1 is skipped on this machine (the Quran file check, which runs in CI where the Tanzil file is downloaded).
 - `scripts/extract_strings.py --check`: every on-screen string passed to `tr()` has an Urdu translation (938 strings).
 - Admin panel: 13 Vitest tests pass; `vite build` succeeds.
-- Backend: both migrations run on Postgres 16 and 17 Row Level Security checks pass (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
+- Backend: all three migrations run on Postgres 16 and 34 access checks pass (17 admin rules, 17 cloud copy and family sharing rules) (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
 - **Android build (0.1.0):** on 2026-12-15 GitHub Actions compiled the Kotlin code and built an arm64 debug APK (CI run 49500801909, artifact `zahi-life-debug-apk`, kept 14 days). Nothing has been run on a phone or emulator yet.
 
 ## Mobile app
@@ -30,18 +30,18 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | Location reminders (geofences, Kotlin) | Built | Kotlin compiles in CI; not tried on a phone; background location disclosure screen is in place. |
 | Voice assistant: English, Urdu, Roman Urdu commands, offline rule engine, editable preview, undo | Built, tested | Speech-to-text uses the phone's own recogniser. |
 | AI provider layer: local rules first, optional server proxy, daily limit | Built, tested | Online help is off: no proxy URL, no sign-in, flag off, needs consent. |
-| Wellness: water, steps (manual), sleep, weight, blood pressure/sugar log, medicine times | Built, tested | Personal tracking only, no diagnosis. No automatic step counter yet. |
+| Wellness: water, steps, sleep, weight, blood pressure/sugar log, medicine times | Built, tested | Personal tracking only, no diagnosis. Automatic step counting reads the phone's step sensor about every 30 minutes once turned on (switch `stepCounter`); not tried on a phone. |
 | Habits and goals with streaks and milestones | Built, tested | |
 | Family, home items, vehicles (fuel/service logs), warranties with expiry reminders | Built, tested | |
 | Document locker (AES-256-GCM per file, 25 MB limit, trash) | Built, tested | |
 | Tools: calculator, unit converter (incl. tola, maund, marla, kanal), EMI, percent, split bill, dates/age, BMI, zakat, QR make/scan | Built, tested (logic) | Camera scan needs a device. |
 | Search across modules | Built | |
-| Reports with CSV and PDF export | Built, tested (CSV) | PDF uses a Latin font, so Urdu text does not render in PDFs yet. |
+| Reports with CSV and PDF export | Built, tested | Urdu PDFs use the bundled Noto Naskh Arabic font, right to left; a test PDF was rendered and checked by eye. Naskh style, not Nastaliq. |
 | Backup and restore (password-encrypted file, preview, typed confirmation, safety copy) | Built, tested | Includes documents when chosen. |
 | App lock: PIN (hashed), biometrics, lockout after wrong tries | Built, tested | |
 | Plans: Free/Premium/Family/Lifetime, PKR 199/399/1,499 | Built, tested | Purchases stay closed until the `billing` flag is on. Play test products only. |
 | Ads | Built, tested (rules) | Google test unit IDs only, consent first, off by default, never on reminder/medicine/emergency screens. |
-| Feature flags with validated remote document | Built, tested | The app reads `app_config` (switches and admin messages) when a backend address is set at build time. No backend is online yet, so the app uses its built-in defaults. Rollout % is not applied yet. |
+| Feature flags with validated remote document | Built, tested | The app reads `app_config` (switches and admin messages) when a backend address is set at build time. No backend is online yet, so the app uses its built-in defaults. Rollout % is applied with a random number made once per install. |
 | Admin messages on the home screen (language-matched, can be closed) | Built, tested | Needs the backend online. |
 | Prayer times, azaan alerts, qibla compass, tasbeeh, Hijri date | Built, tested (maths) | Compass and alert timing need a phone. Switch: `islam`. |
 | Quran reader (Tanzil Uthmani text, unchanged, attribution) | Built, tested | Off by default (switch `quran`). CI downloads the text and checks it against a pinned SHA-256. Arabic rendering of Uthmani marks needs a phone check. |
@@ -50,7 +50,13 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | Home screen widget | Built | Kotlin compiled in CI; not placed on a phone yet. Switch: `homeWidget`. |
 | Google Drive backup (button, daily, weekly; restore) | Built, tested (logic, fake Drive) | Needs a Google Cloud OAuth client for package `pk.zahi.zahi_life` with the test key's SHA-1 before sign-in works. Not tried on a phone. Switch: `driveBackup`. |
 | Password vault | Off on purpose | Locked off until a separate security review. |
-| Cloud sync, family sharing, medical records module | Not built | Flags exist and are off. |
+| 3D look: gradient top bars, raised animated cards, new adaptive app icon | Built | Checked in a rendered test screen; needs a look on a phone. |
+| Urdu for app-made texts ("Every 3 days", vehicle and document reminder titles) | Built, tested | |
+| Import money data from Hysab Kytab, bank statements, CSV and Excel (.xlsx), with preview and no duplicates | Built, tested | Columns are found by heading; checked with sample files, not with a real Hysab Kytab export. Old .xls is not read. Switch `dataImport`. |
+| Account sign-in by email code | Built, tested (fake server) | Off (`accountSignIn`) and needs the backend online. |
+| Cloud copy (locked backup in the user's account, newest 3) | Built, tested (fake server) | Off (`cloudSync`); needs backend. Real multi-phone live sync is not built: a copy replaces data on restore. |
+| Family sharing: one shopping list and one expense list, locked with a family key from the invite code | Built, tested (fake server and real database rules) | Off (`familySync`); needs backend. |
+| Medical records module | Not built | Flag exists and is off. |
 
 ## Admin panel (`apps/admin`)
 
@@ -58,7 +64,7 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | --- | --- |
 | Sign-in with second factor (TOTP) in Supabase mode; demo mode without a backend | Built |
 | Roles: super admin, admin, support, content editor, finance viewer, analyst | Built, tested |
-| Feature flags (on/off, rollout %, minimum version), now including every module added in 0.2.0 | Built, tested. Rollout % is stored but the app does not apply it yet. |
+| Feature flags (on/off, rollout %, minimum version), including every module added in 0.2.0 and 0.3.0 | Built, tested. The app applies rollout % once the backend is online. |
 | Plans and prices | Built |
 | Announcements (plain text, English/Urdu) | Built, tested. The app shows them once the backend is online. |
 | Admin users and audit log | Built, tested |

@@ -20,6 +20,11 @@ If the admin backend is configured:
 Google Drive backup (only when the user connects it):
 - The backup file goes from the phone to the user's own Google Drive (app-only folder), locked with the user's password. The developer never receives it. Declare per Google's current guidance on data sent to the user's own cloud account.
 
+Accounts, cloud copy and family sharing (only when switched on and used):
+- Email address: for sign-in only (Supabase Auth).
+- Cloud copy: the password-locked backup file is stored in the user's account; the server cannot open it.
+- Family sharing: shopping items and spending notes, locked with a family key that only family phones hold; the server stores locked data and who belongs to the family.
+
 **Not collected:** location (processed on device only), financial info, health info, files and docs, photos, audio, contacts, messages, calendar.
 
 **Security practices:** data encrypted in transit (HTTPS); data can be deleted by the user (Settings → Erase all data, or uninstall).

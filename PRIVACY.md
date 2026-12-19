@@ -21,6 +21,12 @@ Backups are created only when you ask. The backup file is encrypted with your pa
 
 If you connect Google Drive backup, the locked file is uploaded to a private app folder in your own Google Drive, by button or on the schedule you pick (daily or weekly). Zahi Life can see only that folder, not your other Drive files. The backup password is kept in your phone's secure storage so automatic backups can run; it is never sent anywhere. You can disconnect at any time.
 
+## Account, cloud copy and family sharing
+These are off until Zahi Tech switches them on. If you sign in, your email is used only to send you a sign-in code. A cloud copy is your backup file, locked with your password before it leaves the phone. Family sharing items are locked with a key that is inside your family's invite code and never sent to Zahi Tech, so Zahi Tech cannot read your family list or spending. You can leave a family or delete cloud copies at any time.
+
+## Step counting
+If you turn on automatic step counting, the app reads the phone's own step sensor about every 30 minutes. The counts stay on your phone.
+
 ## App settings from Zahi Tech
 When Zahi Tech's settings server is in use, the app asks it which features are switched on and whether there is a message for users. It sends only the app's version number, nothing about you or your data.
 

@@ -54,3 +54,13 @@ None of these have been done yet. Use at least two phones: one recent (Android 1
 - [ ] Bank SMS paste: try real messages from your bank and wallet (JazzCash, Easypaisa); OTP messages are skipped.
 - [ ] Google Drive: connect (after the Google Cloud setup), back up now, restore on the same phone, automatic weekly backup after a week.
 - [ ] Voice: "6250 ki shopping ki" and "doodh lena hai" do the right thing.
+
+## Added in 0.3.0
+- [ ] 0.3.0 installs over 0.2.0 without uninstalling, and data is kept.
+- [ ] New app icon shows on the home screen (round and square launchers).
+- [ ] Top bars, cards and buttons look right in light and dark mode, Urdu and English, and at the largest text size.
+- [ ] Wellness → Steps: turn on "Count my steps automatically", allow Physical activity, walk, close the app, and check the count after 1–2 hours and the next morning.
+- [ ] Reports → PDF in Urdu: letters join correctly and amounts read left to right.
+- [ ] A reminder made from a vehicle or document shows its title in Urdu when the app is in Urdu.
+- [ ] Settings → Import money data: try a real Hysab Kytab export and a bank statement; importing the same file twice adds nothing.
+- [ ] After the backend is online: sign in with an email code, save and restore a cloud copy, create a family on one phone and join with the code on another.
