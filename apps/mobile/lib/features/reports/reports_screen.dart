@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
@@ -29,6 +31,12 @@ class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+String _fill(String s, Map<String, Object?> a) {
+  var out = s;
+  a.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
+  return out;
 }
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
@@ -64,29 +72,36 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Future<void> _exportPdf(ReportData d) async {
     setState(() => _busy = true);
     try {
-      // PDF uses the built-in Latin font, so it is always written in English.
+      // Urdu reports use the bundled Naskh font; other languages stay in English.
       final cur = ref.read(settingsProvider).currency;
-      final fmt = Fmt('en', cur);
+      final urdu = ref.read(settingsProvider).language == 'ur';
+      final l10n = await ref.read(l10nProvider.future);
+      String tr(String s, [Map<String, Object?> a = const {}]) => urdu ? l10n.tr(s, a) : _fill(s, a);
+      final fmt = Fmt('en', cur); // Latin digits read well in both
+      pw.Font? font;
+      if (urdu) font = pw.Font.ttf(await rootBundle.load(urduPdfFontAsset));
       final bytes = await summaryPdf(
-        title: 'Zahi Life report',
+        title: tr('Zahi Life report'),
         period: '${fmt.date(d.range.from)} - ${fmt.date(d.range.to.subtract(const Duration(days: 1)))}',
+        urduFont: font,
+        footer: tr('Generated on this device by Zahi Life. Records are for personal tracking only.'),
         sections: [
-          PdfSection('Money', [
-            PdfLine('Income', fmt.money(d.summary.incomeMinor)),
-            PdfLine('Expenses', fmt.money(d.summary.expenseMinor)),
-            PdfLine('Net', fmt.money(d.summary.netMinor)),
+          PdfSection(tr('Money'), [
+            PdfLine(tr('Income'), fmt.money(d.summary.incomeMinor)),
+            PdfLine(tr('Expenses'), fmt.money(d.summary.expenseMinor)),
+            PdfLine(tr('Net'), fmt.money(d.summary.netMinor)),
           ]),
           if (d.categories.isNotEmpty)
-            PdfSection('Spending by category', [
-              for (final c in d.categories) PdfLine(c.name.replaceAll('_', ' '), fmt.money(c.totalMinor)),
+            PdfSection(tr('Spending by category'), [
+              for (final c in d.categories) PdfLine(urdu && mounted ? categoryLabel(context, c.name) : c.name.replaceAll('_', ' '), fmt.money(c.totalMinor)),
             ]),
-          PdfSection('Tasks and reminders', [
-            PdfLine('Tasks completed', '${d.tasksDone}'),
-            PdfLine('Tasks still open', '${d.tasksOpen}'),
-            PdfLine('Reminders done', '${d.remindersDone}'),
-            PdfLine('Reminders missed', '${d.remindersMissed}'),
+          PdfSection(tr('Tasks and reminders'), [
+            PdfLine(tr('Tasks completed'), '${d.tasksDone}'),
+            PdfLine(tr('Tasks still open'), '${d.tasksOpen}'),
+            PdfLine(tr('Reminders done'), '${d.remindersDone}'),
+            PdfLine(tr('Reminders missed'), '${d.remindersMissed}'),
           ]),
-          PdfSection('Wellness', [PdfLine('Average water per day', '${d.waterAvgMl} ml')]),
+          PdfSection(tr('Wellness'), [PdfLine(tr('Average water per day'), '${d.waterAvgMl} ml')]),
         ],
       );
       final f = await _write('zahi-life-report-${_stamp(d.range)}.pdf', bytes);

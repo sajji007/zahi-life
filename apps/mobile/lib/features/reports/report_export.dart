@@ -49,30 +49,66 @@ class PdfSection {
   final List<PdfLine> lines;
 }
 
-/// A simple, text-only summary PDF. Uses the PDF built-in font, so it is
-/// English/Latin text only; Urdu PDF needs an embedded Nastaliq/Naskh font
-/// (listed in NEXT_STEPS.md).
-Future<Uint8List> summaryPdf({required String title, required String period, required List<PdfSection> sections}) {
-  final doc = pw.Document(title: title, creator: 'Zahi Life');
+/// Bundled Noto Naskh Arabic (SIL Open Font License, see
+/// assets/fonts/NotoNaskhArabic-OFL.txt), used for Urdu PDFs.
+const urduPdfFontAsset = 'assets/fonts/NotoNaskhArabic-Regular.ttf';
+
+/// A simple summary PDF. With [urduFont] the text is right-to-left in Urdu;
+/// numbers and any Latin text fall back to the built-in Helvetica font.
+Future<Uint8List> summaryPdf({
+  required String title,
+  required String period,
+  required List<PdfSection> sections,
+  String footer = 'Generated on this device by Zahi Life. Records are for personal tracking only.',
+  pw.Font? urduFont,
+}) {
+  final rtl = urduFont != null;
+  final theme = rtl
+      ? pw.ThemeData.withFont(base: urduFont, bold: urduFont, fontFallback: [pw.Font.helvetica()])
+      : pw.ThemeData.base();
+  final dir = rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr;
+  final doc = pw.Document(title: title, creator: 'Zahi Life', theme: theme);
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
+    textDirection: dir,
+    crossAxisAlignment: pw.CrossAxisAlignment.start, // the right side in Urdu
     build: (c) => [
       pw.Text(title, style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF1249A8))),
-      pw.Text(period, style: const pw.TextStyle(fontSize: 12)),
+      // Dates and amounts are Latin digits: keep them left-to-right inside Urdu.
+      pw.Text(period, style: const pw.TextStyle(fontSize: 12), textDirection: pw.TextDirection.ltr),
       pw.SizedBox(height: 16),
       for (final s in sections) ...[
         pw.Text(s.title, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 4),
-        pw.TableHelper.fromTextArray(
-          headers: null,
-          data: [for (final l in s.lines) [l.label, l.value]],
-          cellAlignments: {0: pw.Alignment.centerLeft, 1: pw.Alignment.centerRight},
+        pw.Table(
           border: pw.TableBorder.all(color: PdfColors.grey300),
+          // pdf tables do not mirror for right-to-left, so Urdu puts the
+          // amount column first (on the left) and the label on the right.
+          columnWidths: rtl
+              ? const {0: pw.FlexColumnWidth(1), 1: pw.FlexColumnWidth(2)}
+              : const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(1)},
+          children: [
+            for (final l in s.lines)
+              pw.TableRow(children: [
+                for (final cell in rtl
+                    ? [
+                        (l.value, pw.Alignment.centerLeft, pw.TextDirection.ltr),
+                        (l.label, pw.Alignment.centerRight, pw.TextDirection.rtl),
+                      ]
+                    : [
+                        (l.label, pw.Alignment.centerLeft, pw.TextDirection.ltr),
+                        (l.value, pw.Alignment.centerRight, pw.TextDirection.ltr),
+                      ])
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Align(alignment: cell.$2, child: pw.Text(cell.$1, textDirection: cell.$3)),
+                  ),
+              ]),
+          ],
         ),
         pw.SizedBox(height: 14),
       ],
-      pw.Text('Generated on this device by Zahi Life. Records are for personal tracking only.',
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+      pw.Text(footer, style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
     ],
   ));
   return doc.save();
