@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/feature_flags.dart';
+import '../core/runtime_text.dart' as rt;
 import '../database/app_database.dart';
 import '../features/assistant/command_executor.dart';
 import '../features/finance/finance_repository.dart';
@@ -43,9 +44,12 @@ final wellnessRepoProvider = Provider((ref) => WellnessRepository(ref.watch(data
 final systemServiceProvider = Provider((ref) => SystemService());
 final geofenceServiceProvider = Provider((ref) => GeofenceService(ref.watch(placesRepoProvider)));
 
-final reminderSchedulerProvider = Provider((ref) => ReminderScheduler(
-    ref.watch(reminderRepoProvider), ref.watch(notificationServiceProvider),
-    reservedIds: PrayerAlerts.reservedIds));
+final reminderSchedulerProvider = Provider((ref) {
+  final l10n = ref.watch(l10nProvider).value;
+  return ReminderScheduler(ref.watch(reminderRepoProvider), ref.watch(notificationServiceProvider),
+      reservedIds: PrayerAlerts.reservedIds,
+      localizeTitle: l10n == null ? null : (t) => rt.localizeTitle(t, l10n.tr));
+});
 
 class SettingsNotifier extends Notifier<AppSettings> {
   @override

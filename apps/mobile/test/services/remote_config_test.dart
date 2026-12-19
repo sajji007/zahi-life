@@ -48,6 +48,19 @@ void main() {
     expect(visibleAnnouncements(all, 'ur', {'2', '3'}).map((a) => a.id), ['1']);
   });
 
+  test('rollout share: a feature at 30% reaches installs 0-29 only', () {
+    final cfg = parseAppConfig(jsonEncode({
+      'flags': {'quran': true, 'islam': true, 'ads': false},
+      'rollout': {'quran': 30, 'ads': 50, 'islam': 150, 'bad': 'x'},
+    }))!;
+    expect(cfg.rollout, {'quran': 30, 'ads': 50});
+    expect(cfg.flagsFor(0), {'quran': true, 'islam': true, 'ads': false});
+    expect(cfg.flagsFor(29)['quran'], isTrue);
+    expect(cfg.flagsFor(30)['quran'], isFalse);
+    expect(cfg.flagsFor(99)['islam'], isTrue, reason: 'no rollout means everyone');
+    expect(cfg.flagsFor(10)['ads'], isFalse, reason: 'rollout never turns a switched-off feature on');
+  });
+
   group('refresh', () {
     late ProviderContainer c;
     setUp(() {
@@ -112,6 +125,14 @@ void main() {
       expect(await refreshRemoteConfig(ref, appVersion: '0.2.0', baseUrl: 'https://x', key: 'k', transport: (_, _, _) async => '<html>', force: true),
           isFalse);
       expect((await c.read(flagsProvider.future)).quran, isTrue);
+    });
+
+    test('the install number is made once and kept', () async {
+      final ref = c.read(_helperProvider);
+      final a = await installBucket(ref);
+      final b = await installBucket(ref);
+      expect(a, b);
+      expect(a, inInclusiveRange(0, 99));
     });
 
     test('an http address is never used', () async {

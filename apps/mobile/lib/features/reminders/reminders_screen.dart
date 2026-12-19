@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/runtime_text.dart';
 import '../../app/providers.dart';
 import '../../core/branding.dart';
 import '../../core/recurrence.dart';
@@ -95,12 +96,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                         for (final r in list)
                           ListTile(
                             leading: Icon(reminderKinds[r.kind]?.$2 ?? Icons.alarm, color: r.status == 'paused' ? Colors.grey : null),
-                            title: Text(r.title),
+                            title: Text(localizeTitle(r.title, context.tr)),
                             subtitle: Text([
                               if (r.status == 'paused') context.tr('Paused'),
                               if (r.nextOccurrenceAt != null)
                                 f.relative(r.nextOccurrenceAt!, today: context.tr('Today'), tomorrow: context.tr('Tomorrow'), yesterday: context.tr('Yesterday')),
-                              if (RecurrenceRule.decode(r.recurrence).repeats) '↻ ${context.tr(RecurrenceRule.decode(r.recurrence).describe())}',
+                              if (RecurrenceRule.decode(r.recurrence).repeats) '↻ ${describeRecurrence(RecurrenceRule.decode(r.recurrence), context.tr)}',
                             ].join(' · ')),
                             onTap: () => showReminderSheet(context, ref, existing: r),
                           ),
@@ -114,10 +115,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 ? EmptyState(icon: Icons.history, text: context.tr('Done, snoozed and missed reminders will show here.'))
                 : FutureWidget<Map<String, String>>(
                     create: () async {
+                      final tr = context.tr;
                       final ids = list.map((o) => o.reminderId).toSet();
                       final db = ref.read(databaseProvider);
                       final rows = await (db.select(db.reminders)..where((r) => r.id.isIn(ids))).get();
-                      return {for (final r in rows) r.id: r.title};
+                      return {for (final r in rows) r.id: localizeTitle(r.title, tr)};
                     },
                     builder: (context, titles) => ListView(children: [
                       for (final o in list)

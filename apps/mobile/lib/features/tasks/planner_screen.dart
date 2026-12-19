@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/runtime_text.dart';
 import '../../app/providers.dart';
 import '../../core/branding.dart';
 import '../../core/dates.dart';
@@ -236,7 +237,7 @@ class TaskTile extends ConsumerWidget {
               f.relative(task.dueAt!, today: context.tr('Today'), tomorrow: context.tr('Tomorrow'), yesterday: context.tr('Yesterday')),
               style: TextStyle(color: overdue ? Brand.danger : null),
             ),
-          if (rule.repeats) Text('↻ ${context.tr(rule.describe())}'),
+          if (rule.repeats) Text('↻ ${describeRecurrence(rule, context.tr)}'),
         ]),
         trailing: task.priority >= 2 ? Icon(Icons.flag, color: priorityColors[task.priority], semanticLabel: context.tr(priorityLabels[task.priority])) : null,
         onTap: () => showTaskSheet(context, ref, existing: task),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,6 +28,7 @@ class RemoteConfigSource {
   static const fetchedAtKey = 'remote_config_at';
   static const dismissedKey = 'announcements_dismissed';
   static const minGap = Duration(minutes: 30);
+  static const bucketKey = 'install_bucket';
 }
 
 class Announcement {
@@ -49,9 +51,18 @@ class Announcement {
 
 /// The validated parts of the backend's app_config answer.
 class AppConfig {
-  const AppConfig({required this.flags, required this.announcements});
+  const AppConfig({required this.flags, required this.announcements, this.rollout = const {}});
   final Map<String, bool> flags;
   final List<Announcement> announcements;
+
+  /// Share of installs (0-100) that get a switched-on feature. Missing = 100.
+  final Map<String, int> rollout;
+
+  /// The switches for this install: a feature at 30% reaches the installs
+  /// whose fixed random number (0-99) is below 30.
+  Map<String, bool> flagsFor(int bucket) => {
+        for (final e in flags.entries) e.key: e.value && bucket < (rollout[e.key] ?? 100),
+      };
 }
 
 /// Parses and validates the app_config JSON. Returns null when the answer is
@@ -80,7 +91,15 @@ AppConfig? parseAppConfig(String body) {
       if (ann != null) list.add(ann);
     }
   }
-  return AppConfig(flags: flags, announcements: list);
+  final rollout = <String, int>{};
+  final r = m['rollout'];
+  if (r is Map) {
+    for (final e in r.entries) {
+      final v = e.value;
+      if (e.key is String && v is int && v >= 0 && v <= 100) rollout[e.key as String] = v;
+    }
+  }
+  return AppConfig(flags: flags, announcements: list, rollout: rollout);
 }
 
 /// Picks the messages to show: those in the user's language, or English when
@@ -139,12 +158,23 @@ Future<bool> refreshRemoteConfig(
   if (body == null) return false;
   final cfg = parseAppConfig(body);
   if (cfg == null) return false;
-  await repo.setRaw(RemoteConfigSource.flagsKey, jsonEncode(cfg.flags));
+  await repo.setRaw(RemoteConfigSource.flagsKey, jsonEncode(cfg.flagsFor(await installBucket(ref))));
   await repo.setRaw(RemoteConfigSource.announcementsKey, jsonEncode([for (final a in cfg.announcements) a.toJson()]));
   await repo.setRaw(RemoteConfigSource.fetchedAtKey, at.toIso8601String());
   ref.invalidate(flagsProvider);
   ref.invalidate(announcementsProvider);
   return true;
+}
+
+/// A random number 0-99 made once per install, used for gradual roll-outs.
+/// It identifies nothing and never leaves the phone.
+Future<int> installBucket(Ref ref, {Random? random}) async {
+  final repo = ref.read(settingsRepoProvider);
+  final v = int.tryParse(await repo.getRaw(RemoteConfigSource.bucketKey) ?? '');
+  if (v != null && v >= 0 && v < 100) return v;
+  final b = (random ?? Random.secure()).nextInt(100);
+  await repo.setRaw(RemoteConfigSource.bucketKey, '$b');
+  return b;
 }
 
 final remoteConfigRefreshProvider = Provider<Future<bool> Function()>((ref) => () => refreshRemoteConfig(ref, appVersion: appVersion));

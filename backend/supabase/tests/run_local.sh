@@ -13,3 +13,4 @@ psql_() { run "psql -h '$tmp' -p 54329 -U postgres -v ON_ERROR_STOP=1 -q $*"; }
 psql_ "-f '$here/auth_stub.sql'"
 for f in "$here"/../migrations/*.sql; do psql_ "-f '$f'"; done
 psql_ "-f '$here/rls_test.sql'"
+psql_ "-f '$here/family_sync_test.sql'"

@@ -9,6 +9,7 @@ import '../habits/habits_repository.dart';
 import '../habits/habits_screen.dart';
 import '../../core/branding.dart';
 import '../../core/dates.dart';
+import '../../core/runtime_text.dart';
 import '../../database/app_database.dart';
 import '../../localization/l10n.dart';
 import '../../shared/brand_mark.dart';
@@ -200,7 +201,7 @@ class _RemindersCard extends ConsumerWidget {
                         : r.kind == 'bill'
                             ? Icons.receipt_long_outlined
                             : Icons.notifications_none),
-                    title: Text(r.title),
+                    title: Text(localizeTitle(r.title, c.tr)),
                     trailing: Text(fmt.relative(r.nextOccurrenceAt!, today: c.tr('Today'), tomorrow: c.tr('Tomorrow'), yesterday: c.tr('Yesterday'))),
                     onTap: () => showReminderSheet(c, ref, existing: r),
                   ),

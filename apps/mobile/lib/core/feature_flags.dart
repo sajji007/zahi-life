@@ -30,6 +30,9 @@ class FeatureFlags {
     'homeWidget': true,
     'driveBackup': true,
     'announcements': true,
+    'stepCounter': true,
+    'dataImport': true,
+    'accountSignIn': false,
     'medicalRecords': false,
     'cloudSync': false,
     'familySync': false,
@@ -70,6 +73,9 @@ class FeatureFlags {
   bool get homeWidget => _m['homeWidget']!;
   bool get driveBackup => _m['driveBackup']!;
   bool get announcements => _m['announcements']!;
+  bool get stepCounter => _m['stepCounter']!;
+  bool get dataImport => _m['dataImport']!;
+  bool get accountSignIn => _m['accountSignIn']!;
   bool get medicalRecords => _m['medicalRecords']!;
   bool get cloudSync => _m['cloudSync']!;
   bool get familySync => _m['familySync']!;

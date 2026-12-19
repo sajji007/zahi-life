@@ -132,13 +132,17 @@ class SyncResult {
 /// what is stale. Safe to call at app start, after reboot, after time-zone or
 /// clock changes and after every edit; it never creates duplicates.
 class ReminderScheduler {
-  ReminderScheduler(this.repo, this.gateway, {this.planner = const ReminderPlanner(), this.reservedIds = const {}});
+  ReminderScheduler(this.repo, this.gateway,
+      {this.planner = const ReminderPlanner(), this.reservedIds = const {}, this.localizeTitle});
   final ReminderRepository repo;
   final NotificationGateway gateway;
   final ReminderPlanner planner;
 
   /// Ids owned by other features (e.g. geofence alerts) that sync must not cancel.
   final Set<int> reservedIds;
+
+  /// Translates app-made titles ("Insurance due: Corolla") for the notification.
+  final String Function(String title)? localizeTitle;
 
   Future<SyncResult> sync({DateTime? now}) async {
     final n = now ?? DateTime.now();
@@ -159,7 +163,19 @@ class ReminderScheduler {
     }
     for (final p in planned) {
       if (!pending.contains(p.id)) {
-        await gateway.schedule(p);
+        final loc = localizeTitle;
+        await gateway.schedule(loc == null
+            ? p
+            : PlannedNotification(
+                id: p.id,
+                reminderId: p.reminderId,
+                occurrence: p.occurrence,
+                fireAt: p.fireAt,
+                title: loc(p.title),
+                body: p.body,
+                kind: p.kind,
+                payloadOverride: p.payloadOverride,
+              ));
         scheduled++;
       }
     }

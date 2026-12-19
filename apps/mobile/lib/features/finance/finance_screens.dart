@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/runtime_text.dart';
 import '../../app/providers.dart';
 import '../../core/branding.dart';
 import '../../core/dates.dart';
@@ -779,7 +780,7 @@ class BillsScreen extends ConsumerWidget {
                     title: Text(b.name),
                     subtitle: Text(b.status == 'paid'
                         ? context.tr('Paid')
-                        : '${context.tr('Due {date}', {'date': f.date(b.dueAt)})} · ${context.tr(RecurrenceRule.decode(b.recurrence).describe())}'),
+                        : '${context.tr('Due {date}', {'date': f.date(b.dueAt)})} · ${describeRecurrence(RecurrenceRule.decode(b.recurrence), context.tr)}'),
                     trailing: b.status == 'paid'
                         ? Text(f.money(b.amountMinor, b.currency))
                         : FilledButton.tonal(
