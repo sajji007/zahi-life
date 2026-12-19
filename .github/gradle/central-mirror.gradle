@@ -10,12 +10,15 @@ def putMirrorFirst = { RepositoryHandler repos ->
 }
 
 settingsEvaluated { settings ->
-    def repos = settings.pluginManagement.repositories
-    if (repos.isEmpty()) repos.gradlePluginPortal()
-    putMirrorFirst(repos)
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) plugins.gradlePluginPortal()
+    putMirrorFirst(plugins)
+    def deps = settings.dependencyResolutionManagement.repositories
+    if (!deps.isEmpty()) putMirrorFirst(deps)
 }
 
 allprojects {
+    // Build scripts' own classpath; project repositories are left alone
+    // because Flutter's settings prefer settings repositories.
     putMirrorFirst(buildscript.repositories)
-    putMirrorFirst(repositories)
 }
