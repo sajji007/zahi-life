@@ -23,7 +23,21 @@ class SystemService {
   Future<void> openAppSettings() => _call<void>('openAppSettings');
   Future<bool> hasStepSensor() async => await _call<bool>('hasStepSensor') ?? false;
 
-  /// Steps counted by the phone's step sensor since the app first read it
-  /// today. Null when the device has no sensor or permission is missing.
+  /// Today's steps from the phone's step counter (read now). Null when the
+  /// device has no sensor, permission is missing or no reading came.
   Future<int?> todaySteps() => _call<int>('todaySteps');
+
+  /// Daily totals the phone counted in the background, "yyyy-MM-dd" to steps.
+  Future<Map<String, int>> stepHistory() async {
+    try {
+      final m = await _ch.invokeMapMethod<String, int>('stepHistory');
+      return m ?? const {};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Starts or stops the light background reading (about every 30 minutes).
+  Future<void> startStepTracking() => _call<void>('startStepTracking');
+  Future<void> stopStepTracking() => _call<void>('stopStepTracking');
 }

@@ -11,6 +11,7 @@ import '../../database/app_database.dart';
 import '../../localization/l10n.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
+import 'step_sync.dart';
 
 const healthDisclaimer =
     'For personal tracking only. Zahi Life does not diagnose, treat or give medical advice. Talk to a doctor about your readings.';
@@ -65,18 +66,13 @@ class _TodayTabState extends ConsumerState<_TodayTab> {
     _readSensor();
   }
 
-  /// Reads the phone's step counter while the app is open (no background
-  /// tracking). Needs the Physical activity permission on Android 10+.
+  /// Shows the automatic step counter switch when the phone has a step
+  /// sensor, and copies the latest counts when it is on.
   Future<void> _readSensor() async {
     final sys = ref.read(systemServiceProvider);
     if (!await sys.hasStepSensor()) return;
-    if (!await Permission.activityRecognition.isGranted) {
-      if (mounted) setState(() => _sensor = true);
-      return;
-    }
-    final steps = await sys.todaySteps();
-    if (steps != null) await ref.read(wellnessRepoProvider).setSteps(DateTime.now(), steps, source: 'device');
     if (mounted) setState(() => _sensor = true);
+    await ref.read(stepSyncProvider)();
   }
 
   @override
@@ -136,15 +132,21 @@ class _TodayTabState extends ConsumerState<_TodayTab> {
                   },
                   child: Text(c.tr('Enter steps')),
                 ),
-                if (_sensor)
-                  TextButton(
-                    onPressed: () async {
-                      if (!await Permission.activityRecognition.request().isGranted) return;
-                      await _readSensor();
-                    },
-                    child: Text(c.tr('Read from phone')),
-                  ),
               ]),
+              if (_sensor && (ref.watch(flagsProvider).value?.stepCounter ?? true))
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: ref.watch(autoStepsProvider).value ?? false,
+                  title: Text(c.tr('Count my steps automatically')),
+                  subtitle: Text(c.tr('Uses the phone\'s step sensor. Steps stay on this phone.')),
+                  onChanged: (v) async {
+                    final ok = await setAutoSteps(ref, v);
+                    if (!ok && c.mounted) {
+                      showSnack(c, c.tr('Allow "Physical activity" for Zahi Life in the phone settings to count steps.'));
+                    }
+                    if (ok && v) await ref.read(stepSyncProvider)();
+                  },
+                ),
             ]);
           },
         ),

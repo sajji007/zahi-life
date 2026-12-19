@@ -9,6 +9,7 @@ import '../features/reminders/reminder_actions.dart';
 import '../services/home_widget_service.dart';
 import '../services/remote_config.dart';
 import '../features/backup/drive_backup.dart';
+import '../features/wellness/step_sync.dart';
 import '../services/notification_service.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -123,6 +124,7 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
       await ref.read(reminderSchedulerProvider).sync();
       await ref.read(remoteConfigRefreshProvider)();
       await ref.read(prayerAlertSyncProvider)();
+      await ref.read(stepSyncProvider)();
       await ref.read(homeWidgetRefreshProvider)();
       await ref.read(geofenceServiceProvider).importEvents();
       await ref.read(driveAutoBackupProvider)();

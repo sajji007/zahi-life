@@ -80,6 +80,14 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Step counter: a light alarm about every 30 minutes, only after the user turns it on -->
+        <receiver android:exported="false" android:name=".steps.StepAlarmReceiver"/>
+        <receiver android:exported="false" android:name=".steps.StepBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <!-- AdMob: Google's official TEST app id. Replace only through config when production ads are approved. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
