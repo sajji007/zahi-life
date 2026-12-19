@@ -101,7 +101,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     final text = ref.watch(quranTextProvider);
     final progress = ref.watch(quranProgressProvider).value ?? const QuranProgress();
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Quran'))),
+      appBar: ZAppBar(title: Text(context.tr('Quran'))),
       body: !on
           ? _unavailable(context, context.tr('The Quran section is switched off for now.'))
           : text.when(
@@ -187,7 +187,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final t = Theme.of(context);
     if (s < 1 || s > 114 || !on || text == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.tr('Quran'))),
+        appBar: ZAppBar(title: Text(context.tr('Quran'))),
         body: _unavailable(
             context, on ? context.tr('The Quran text is not included in this build.') : context.tr('The Quran section is switched off for now.')),
       );
@@ -195,7 +195,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final ayat = text.surahs[s - 1];
     final from = _from.clamp(1, ayat.length);
     return Scaffold(
-      appBar: AppBar(
+      appBar: ZAppBar(
         title: Text('$s. ${surahNamesLatin[s - 1]}'),
         actions: [
           IconButton(tooltip: context.tr('Smaller text'), icon: const Icon(Icons.text_decrease), onPressed: () => _font(-2)),

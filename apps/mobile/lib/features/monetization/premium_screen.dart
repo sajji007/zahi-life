@@ -36,7 +36,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
     final plan = ref.watch(planProvider).value ?? 'free';
     final billingOn = ref.watch(flagsProvider).value?.billing ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Plans'))),
+      appBar: ZAppBar(title: Text(context.tr('Plans'))),
       body: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

@@ -28,7 +28,7 @@ class SettingsScreen extends ConsumerWidget {
           onTap: () => context.push(route),
         );
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Settings'))),
+      appBar: ZAppBar(title: Text(context.tr('Settings'))),
       body: ListView(children: [
         item(Icons.palette_outlined, 'Appearance and accessibility', '/more/settings/appearance', 'Theme, text size, senior mode'),
         item(Icons.language, 'Language and region', '/more/settings/language'),
@@ -56,7 +56,7 @@ class AppearanceSettings extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     final n = ref.read(settingsProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Appearance and accessibility'))),
+      appBar: ZAppBar(title: Text(context.tr('Appearance and accessibility'))),
       body: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -121,7 +121,7 @@ class LanguageSettings extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     final n = ref.read(settingsProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Language and region'))),
+      appBar: ZAppBar(title: Text(context.tr('Language and region'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(context.tr('App language'), style: Theme.of(context).textTheme.titleSmall),
         RadioGroup<String>(
@@ -172,7 +172,7 @@ class ModulesSettings extends ConsumerWidget {
     final repo = ref.read(settingsRepoProvider);
     final enabled = [for (final s in states) if (s.enabled && (Modules.byKey(s.key)?.ready ?? false)) s.key];
     return Scaffold(
-      appBar: AppBar(
+      appBar: ZAppBar(
         title: Text(context.tr('Modules')),
         actions: [
           PopupMenuButton<AppMode>(
@@ -246,7 +246,7 @@ class DashboardSettings extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: ZAppBar(
         title: Text(context.tr('Home screen')),
         actions: [
           TextButton(
@@ -376,7 +376,7 @@ class _SecuritySettingsState extends ConsumerState<SecuritySettings> {
     final n = ref.read(settingsProvider.notifier);
     final hasPin = _hasPin ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Security'))),
+      appBar: ZAppBar(title: Text(context.tr('Security'))),
       body: _hasPin == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(children: [
@@ -425,7 +425,7 @@ class ReminderSettings extends StatelessWidget {
   const ReminderSettings({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.tr('Reminders and battery'))),
+        appBar: ZAppBar(title: Text(context.tr('Reminders and battery'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           const ReminderHealthCard(),
           const SizedBox(height: 16),
@@ -444,7 +444,7 @@ class PrivacySettings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Privacy and data'))),
+      appBar: ZAppBar(title: Text(context.tr('Privacy and data'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(context.tr('Where your data lives'), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
@@ -529,7 +529,7 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.tr('About Zahi Life'))),
+        appBar: ZAppBar(title: Text(context.tr('About Zahi Life'))),
         body: ListView(padding: const EdgeInsets.all(24), children: [
           const Center(child: BrandMark()),
           const SizedBox(height: 12),

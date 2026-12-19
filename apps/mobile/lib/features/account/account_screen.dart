@@ -34,7 +34,7 @@ class AccountScreen extends ConsumerWidget {
     final session = ref.watch(cloudSessionProvider);
     final available = (flags?.accountSignIn ?? false) && client.configured;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Account and cloud'))),
+      appBar: ZAppBar(title: Text(context.tr('Account and cloud'))),
       body: !available
           ? Padding(
               padding: const EdgeInsets.all(24),

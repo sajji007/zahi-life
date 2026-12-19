@@ -19,7 +19,7 @@ class HabitsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
         length: 2,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: ZAppBar(
             title: Text(context.tr('Habits & goals')),
             bottom: TabBar(tabs: [Tab(text: context.tr('Habits')), Tab(text: context.tr('Goals'))]),
           ),

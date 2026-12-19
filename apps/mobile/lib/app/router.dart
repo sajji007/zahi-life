@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../shared/depth.dart';
 import '../features/assistant/assistant_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/finance/bank_sms_screen.dart';
@@ -127,7 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (c, s) => Scaffold(
-      appBar: AppBar(),
+      appBar: ZAppBar(),
       body: Center(child: Text(c.tr('This page does not exist.'))),
     ),
   );

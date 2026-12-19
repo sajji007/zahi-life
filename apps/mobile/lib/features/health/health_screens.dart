@@ -31,7 +31,7 @@ class HealthScreen extends ConsumerWidget {
     final fmt = ref.watch(fmtProvider);
     final now = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Health & doctors'))),
+      appBar: ZAppBar(title: Text(context.tr('Health & doctors'))),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(child: Text(context.tr('Could not load. Please try again.'))),

@@ -18,7 +18,7 @@ class RecordsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
         length: 4,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: ZAppBar(
             title: Text(context.tr('Family, home & vehicles')),
             bottom: TabBar(isScrollable: true, tabs: [
               Tab(text: context.tr('Family')),
@@ -239,9 +239,9 @@ class VehicleScreen extends ConsumerWidget {
     return StreamWidget<VehicleRow?>(
       create: () => (db.select(db.vehicles)..where((v) => v.id.equals(vehicleId))).watchSingleOrNull(),
       builder: (c, v) {
-        if (v == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(c.tr('This vehicle was deleted.'))));
+        if (v == null) return Scaffold(appBar: ZAppBar(), body: Center(child: Text(c.tr('This vehicle was deleted.'))));
         return Scaffold(
-          appBar: AppBar(title: Text(v.name), actions: [
+          appBar: ZAppBar(title: Text(v.name), actions: [
             IconButton(
               tooltip: c.tr('Edit'),
               icon: const Icon(Icons.edit_outlined),

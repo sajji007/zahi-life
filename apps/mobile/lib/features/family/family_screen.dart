@@ -76,7 +76,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     final member = ref.watch(familyMembershipProvider);
     final on = (flags?.familySync ?? false) && (flags?.accountSignIn ?? false);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Family sharing'))),
+      appBar: ZAppBar(title: Text(context.tr('Family sharing'))),
       body: !on
           ? Padding(padding: const EdgeInsets.all(24), child: Text(context.tr('Family sharing is not switched on yet.')))
           : session == null

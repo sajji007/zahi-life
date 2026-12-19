@@ -30,7 +30,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: ZAppBar(
           title: Text(context.tr('Notes')),
           bottom: TabBar(tabs: [Tab(text: context.tr('Notes')), Tab(text: context.tr('Diary'))]),
         ),
@@ -345,7 +345,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
         if (await _save() && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: ZAppBar(
           actions: [
             IconButton(
               tooltip: context.tr('Pin'),

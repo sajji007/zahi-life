@@ -164,3 +164,99 @@ class Tile3D extends StatelessWidget {
     );
   }
 }
+
+/// The app's top bar: a glossy gradient with rounded lower corners and a soft
+/// coloured shadow. Used on every screen except the home screen (which has
+/// its own header) and search (which puts a text box in the bar).
+class ZAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const ZAppBar({super.key, this.title, this.actions, this.bottom, this.leading, this.titleSpacing, this.colors});
+  final Widget? title;
+  final List<Widget>? actions;
+  final PreferredSizeWidget? bottom;
+  final Widget? leading;
+  final double? titleSpacing;
+
+  /// Gradient colours; defaults to the brand header gradient.
+  final List<Color>? colors;
+
+  static const radius = Radius.circular(22);
+
+  @override
+  Size get preferredSize => Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final dark = t.brightness == Brightness.dark;
+    final cs = colors ?? const [Color(0xFF1249A8), Color(0xFF4F46E5), Color(0xFF7C3AED)];
+    final grad = dark ? [for (final c in cs) Depth.darken(c, 0.35)] : cs;
+    const white = Color(0xFFFFFFFF);
+    return Theme(
+      data: t.copyWith(
+        tabBarTheme: t.tabBarTheme.copyWith(
+          labelColor: white,
+          unselectedLabelColor: white.withValues(alpha: 0.72),
+          indicatorColor: white,
+          dividerColor: const Color(0x00000000),
+          labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      child: AppBar(
+        title: title,
+        actions: actions,
+        bottom: bottom,
+        leading: leading,
+        titleSpacing: titleSpacing,
+        foregroundColor: white,
+        backgroundColor: const Color(0x00000000),
+        surfaceTintColor: const Color(0x00000000),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleTextStyle: t.textTheme.titleLarge?.copyWith(color: white, fontWeight: FontWeight.w800),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: radius)),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.vertical(bottom: radius),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
+            boxShadow: Depth.shadow(grad[1], strength: 0.8),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.vertical(bottom: radius),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.center,
+                colors: [white.withValues(alpha: 0.16), white.withValues(alpha: 0)],
+              ),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades and lifts its child into place once, for a smooth feel.
+class Appear extends StatelessWidget {
+  const Appear({super.key, required this.child, this.delay = 0});
+  final Widget child;
+
+  /// Extra delay as a share of the animation (0..1), to stagger cards.
+  final double delay;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 380 + (delay * 300).round()),
+      curve: Curves.easeOutCubic,
+      builder: (c, v, ch) {
+        final p = delay <= 0 ? v : ((v - delay) / (1 - delay)).clamp(0.0, 1.0);
+        return Opacity(opacity: p, child: Transform.translate(offset: Offset(0, 14 * (1 - p)), child: ch));
+      },
+      child: child,
+    );
+  }
+}

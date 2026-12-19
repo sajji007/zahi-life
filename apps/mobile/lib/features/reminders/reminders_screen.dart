@@ -59,7 +59,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: ZAppBar(
           title: Text(context.tr('Reminders')),
           bottom: TabBar(tabs: [Tab(text: context.tr('Upcoming')), Tab(text: context.tr('History'))]),
         ),

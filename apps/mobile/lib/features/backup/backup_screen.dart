@@ -43,7 +43,7 @@ class BackupScreen extends ConsumerWidget {
     final fmt = ref.watch(fmtProvider);
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Backup and restore'))),
+      appBar: ZAppBar(title: Text(context.tr('Backup and restore'))),
       body: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
         SectionCard(
           title: context.tr('Make a backup'),

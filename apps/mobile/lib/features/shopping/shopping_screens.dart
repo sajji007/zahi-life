@@ -42,7 +42,7 @@ class ShoppingListsScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: ZAppBar(
           title: Text(context.tr('Shopping')),
           bottom: TabBar(tabs: [Tab(text: context.tr('Lists')), Tab(text: context.tr('Templates'))]),
         ),
@@ -171,9 +171,9 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     return StreamWidget<ShoppingListRow?>(
       create: () => (db.select(db.shoppingLists)..where((l) => l.id.equals(widget.listId))).watchSingleOrNull(),
       builder: (context, list) {
-        if (list == null) return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.delete_outline, text: context.tr('This list was deleted.')));
+        if (list == null) return Scaffold(appBar: ZAppBar(), body: EmptyState(icon: Icons.delete_outline, text: context.tr('This list was deleted.')));
         return Scaffold(
-          appBar: AppBar(
+          appBar: ZAppBar(
             title: Text(context.tr(list.name)),
             actions: [
               IconButton(

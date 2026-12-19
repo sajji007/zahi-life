@@ -126,7 +126,7 @@ class _PlacesScreenState extends ConsumerState<PlacesScreen> with WidgetsBinding
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: ZAppBar(
           title: Text(context.tr('Location reminders')),
           bottom: TabBar(tabs: [Tab(text: context.tr('Reminders')), Tab(text: context.tr('Places')), Tab(text: context.tr('History'))]),
         ),

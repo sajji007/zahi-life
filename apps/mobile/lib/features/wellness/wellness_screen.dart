@@ -21,7 +21,7 @@ class WellnessScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
         length: 3,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: ZAppBar(
             title: Text(context.tr('Wellness')),
             bottom: TabBar(tabs: [Tab(text: context.tr('Today')), Tab(text: context.tr('Body')), Tab(text: context.tr('Medicines'))]),
           ),

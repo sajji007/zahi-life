@@ -44,15 +44,24 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isLight ? Brand.white : const Color(0xFF1F2937),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        fillColor: isLight ? const Color(0xFFF8FAFF) : const Color(0xFF1F2937),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: Brand.indigo.withValues(alpha: isLight ? 0.18 : 0.4)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Brand.indigo, width: 2),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 48),
           elevation: 3,
           shadowColor: Brand.indigo.withValues(alpha: 0.4),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -71,11 +80,62 @@ class AppTheme {
               color: st.contains(WidgetState.selected) ? Brand.indigo : null,
             )),
       ),
-      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-      listTileTheme: ListTileThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 1,
+        shadowColor: Brand.indigo.withValues(alpha: 0.2),
+      ),
+      listTileTheme: ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        iconColor: isLight ? Brand.indigo : const Color(0xFFA5B4FC),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(64, 46),
+          side: BorderSide(color: Brand.indigo.withValues(alpha: 0.45), width: 1.4),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        elevation: 12,
+        shadowColor: Brand.indigo.withValues(alpha: 0.35),
+        surfaceTintColor: Colors.transparent,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        elevation: 12,
+        showDragHandle: true,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: isLight ? Brand.white : const Color(0xFF111827),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        backgroundColor: isLight ? Brand.darkText : const Color(0xFF1F2937),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Brand.white : null),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Brand.green : null),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: Brand.green,
+        linearTrackColor: isLight ? const Color(0xFFE0E7FF) : const Color(0xFF1E293B),
+        linearMinHeight: 8,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      // Smooth, modern page changes.
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+      }),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: Brand.green,
         foregroundColor: Brand.white,
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         iconSize: largeIcons ? 32 : 24,
       ),
     );

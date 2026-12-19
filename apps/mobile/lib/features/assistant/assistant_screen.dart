@@ -194,7 +194,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     final large = ref.watch(settingsProvider).effectiveLargeIcons;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Assistant'))),
+      appBar: ZAppBar(title: Text(context.tr('Assistant'))),
       body: Column(children: [
         Expanded(
           child: ListView(

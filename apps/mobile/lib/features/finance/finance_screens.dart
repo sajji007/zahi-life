@@ -60,7 +60,7 @@ class FinanceScreen extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Money')), actions: [
+      appBar: ZAppBar(title: Text(context.tr('Money')), actions: [
         if (ref.watch(flagsProvider).value?.bankSms ?? true)
           IconButton(
           tooltip: context.tr('Add from bank SMS'),
@@ -348,7 +348,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final repo = ref.watch(financeRepoProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('All entries'))),
+      appBar: ZAppBar(title: Text(context.tr('All entries'))),
       floatingActionButton: FloatingActionButton(
           onPressed: () => showTransactionSheet(context, ref), tooltip: context.tr('Add entry'), child: const Icon(Icons.add)),
       body: Column(children: [
@@ -429,7 +429,7 @@ class BudgetsScreen extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final now = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Budgets'))),
+      appBar: ZAppBar(title: Text(context.tr('Budgets'))),
       floatingActionButton: FloatingActionButton(
         tooltip: context.tr('Set budget'),
         onPressed: () => showFormSheet(context, (c) => _BudgetForm(month: now)),
@@ -513,7 +513,7 @@ class DebtsScreen extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Loans and udhaar'))),
+      appBar: ZAppBar(title: Text(context.tr('Loans and udhaar'))),
       floatingActionButton: FloatingActionButton(
           tooltip: context.tr('Add record'), onPressed: () => showFormSheet(context, (c) => const _DebtForm()), child: const Icon(Icons.add)),
       body: StreamWidget<List<(DebtRow, int)>>(
@@ -675,7 +675,7 @@ class GoalsScreen extends ConsumerWidget {
     final repo = ref.watch(financeRepoProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Savings goals'))),
+      appBar: ZAppBar(title: Text(context.tr('Savings goals'))),
       floatingActionButton: FloatingActionButton(tooltip: context.tr('New goal'), onPressed: () => _add(context, ref), child: const Icon(Icons.add)),
       body: StreamWidget<List<SavingsGoalRow>>(
         create: repo.watchSavingsGoals,
@@ -761,7 +761,7 @@ class BillsScreen extends ConsumerWidget {
     final repo = ref.watch(financeRepoProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Bills'))),
+      appBar: ZAppBar(title: Text(context.tr('Bills'))),
       floatingActionButton: FloatingActionButton(
           tooltip: context.tr('Add bill'), onPressed: () => showFormSheet(context, (c) => const BillForm()), child: const Icon(Icons.add)),
       body: StreamWidget<List<BillRow>>(
@@ -891,7 +891,7 @@ class SubscriptionsScreen extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Subscriptions'))),
+      appBar: ZAppBar(title: Text(context.tr('Subscriptions'))),
       floatingActionButton: FloatingActionButton(tooltip: context.tr('Add subscription'), onPressed: () => _add(context, ref), child: const Icon(Icons.add)),
       body: StreamWidget<(List<SubscriptionRow>, int)>(
         create: () => liveQuery(db, {db.subscriptions}, () async => (await db.select(db.subscriptions).get(), await repo.monthlySubscriptionCost())),
@@ -955,7 +955,7 @@ class AccountsScreen extends ConsumerWidget {
     final repo = ref.watch(financeRepoProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Accounts'))),
+      appBar: ZAppBar(title: Text(context.tr('Accounts'))),
       floatingActionButton: FloatingActionButton(tooltip: context.tr('Add account'), onPressed: () => _add(context, ref), child: const Icon(Icons.add)),
       body: StreamWidget<List<AccountRow>>(
         create: repo.watchAccounts,

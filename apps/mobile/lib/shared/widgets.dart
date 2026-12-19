@@ -5,16 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import '../core/branding.dart';
 import '../localization/l10n.dart';
 import 'depth.dart';
+export 'depth.dart' show ZAppBar, Appear;
 
 void showSnack(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
   final m = ScaffoldMessenger.maybeOf(context);
   if (m == null) return;
   m.hideCurrentSnackBar();
-  m.showSnackBar(SnackBar(
-    content: Text(message),
-    action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
-    duration: Duration(seconds: actionLabel == null ? 3 : 6),
-  ));
+  m.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+      duration: Duration(seconds: actionLabel == null ? 3 : 6),
+    ),
+  );
 }
 
 /// Shows a readable message for a failed save. Validation errors from the
@@ -23,7 +26,10 @@ void showError(BuildContext context, Object error) {
   final text = switch (error) {
     ArgumentError() => context.tr('Please check the values you entered.'),
     StateError(:final message) => message,
-    _ => error.toString().contains('Already recorded') ? context.tr('This was already recorded.') : context.tr('Could not save. Please try again.'),
+    _ =>
+      error.toString().contains('Already recorded')
+          ? context.tr('This was already recorded.')
+          : context.tr('Could not save. Please try again.'),
   };
   showSnack(context, text);
 }
@@ -71,6 +77,7 @@ class SectionCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
+
   /// Colour for the icon bubble, top strip and shadow. Defaults to the theme colour.
   final Color? accent;
 
@@ -78,37 +85,56 @@ class SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final c = accent ?? t.colorScheme.primary;
-    final r = BorderRadius.circular(20);
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: t.colorScheme.surface,
-        borderRadius: r,
-        boxShadow: Depth.shadow(c, strength: 0.6),
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c, width: 4))),
-              padding: padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(children: [
-                        if (icon != null) ...[Bubble3D(icon: icon!, color: c, size: 34), const SizedBox(width: 10)],
-                        Expanded(child: Text(title!, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-                        ?action,
-                      ]),
-                    ),
-                  child,
-                ],
+    final r = BorderRadius.circular(22);
+    final dark = t.brightness == Brightness.dark;
+    return Appear(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        decoration: BoxDecoration(
+          color: t.colorScheme.surface,
+          // a faint wash of the card's colour from the top, for depth
+          gradient: dark
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Depth.lighten(c, 0.94), t.colorScheme.surface],
+                  stops: const [0, 0.35],
+                ),
+          borderRadius: r,
+          border: Border.all(color: c.withValues(alpha: dark ? 0.35 : 0.10)),
+          boxShadow: Depth.shadow(c, strength: 0.6),
+        ),
+        child: ClipRRect(
+          borderRadius: r,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c, width: 4)),
+                ),
+                padding: padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (title != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            if (icon != null) ...[Bubble3D(icon: icon!, color: c, size: 34), const SizedBox(width: 10)],
+                            Expanded(
+                              child: Text(title!, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            ),
+                            ?action,
+                          ],
+                        ),
+                      ),
+                    child,
+                  ],
+                ),
               ),
             ),
           ),
@@ -131,15 +157,18 @@ class EmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 56, color: t.colorScheme.outline),
-          const SizedBox(height: 12),
-          Text(text, textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
-          if (actionLabel != null) ...[
-            const SizedBox(height: 16),
-            FilledButton.icon(onPressed: onAction, icon: const Icon(Icons.add), label: Text(actionLabel!)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: t.colorScheme.outline),
+            const SizedBox(height: 12),
+            Text(text, textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+            if (actionLabel != null) ...[
+              const SizedBox(height: 16),
+              FilledButton.icon(onPressed: onAction, icon: const Icon(Icons.add), label: Text(actionLabel!)),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -161,19 +190,25 @@ class BarChart extends StatelessWidget {
       label: semanticsLabel,
       child: SizedBox(
         height: height + (labels.isEmpty ? 0 : 18),
-        child: Column(children: [
-          Expanded(
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _BarPainter(values, color ?? t.colorScheme.primary, t.colorScheme.outlineVariant),
+        child: Column(
+          children: [
+            Expanded(
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _BarPainter(values, color ?? t.colorScheme.primary, t.colorScheme.outlineVariant),
+              ),
             ),
-          ),
-          if (labels.isNotEmpty)
-            Row(children: [
-              for (final l in labels)
-                Expanded(child: Text(l, textAlign: TextAlign.center, maxLines: 1, style: t.textTheme.labelSmall)),
-            ]),
-        ]),
+            if (labels.isNotEmpty)
+              Row(
+                children: [
+                  for (final l in labels)
+                    Expanded(
+                      child: Text(l, textAlign: TextAlign.center, maxLines: 1, style: t.textTheme.labelSmall),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -202,8 +237,11 @@ class _BarPainter extends CustomPainter {
       if (h <= 0) continue;
       final x = i * slot + (slot - barW) / 2;
       canvas.drawRRect(
-        RRect.fromRectAndCorners(Rect.fromLTWH(x, size.height - h, barW, h),
-            topLeft: const Radius.circular(4), topRight: const Radius.circular(4)),
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(x, size.height - h, barW, h),
+          topLeft: const Radius.circular(4),
+          topRight: const Radius.circular(4),
+        ),
         p,
       );
     }
@@ -223,20 +261,30 @@ class ShareBars extends StatelessWidget {
     final total = items.fold<int>(0, (s, i) => s + i.$2);
     final t = Theme.of(context);
     if (total == 0) return const SizedBox.shrink();
-    return Column(children: [
-      for (final i in items)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Expanded(child: Text(i.$1)), Text(i.$3, style: t.textTheme.labelLarge)]),
-            const SizedBox(height: 4),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: i.$2 / total, minHeight: 8),
+    return Column(
+      children: [
+        for (final i in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(i.$1)),
+                    Text(i.$3, style: t.textTheme.labelLarge),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(value: i.$2 / total, minHeight: 8),
+                ),
+              ],
             ),
-          ]),
-        ),
-    ]);
+          ),
+      ],
+    );
   }
 }
 
@@ -283,9 +331,9 @@ class _StreamWidgetState<T> extends State<StreamWidget<T>> {
 
   @override
   Widget build(BuildContext context) => StreamBuilder<T>(
-        stream: _stream,
-        builder: (c, s) => AsyncBody<T>(snapshot: s, builder: (d) => widget.builder(c, d)),
-      );
+    stream: _stream,
+    builder: (c, s) => AsyncBody<T>(snapshot: s, builder: (d) => widget.builder(c, d)),
+  );
 }
 
 /// Loads a future once per [keys] change.
@@ -310,19 +358,19 @@ class _FutureWidgetState<T> extends State<FutureWidget<T>> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(
-        future: _f,
-        builder: (c, s) => AsyncBody<T>(snapshot: s, builder: (d) => widget.builder(c, d)),
-      );
+    future: _f,
+    builder: (c, s) => AsyncBody<T>(snapshot: s, builder: (d) => widget.builder(c, d)),
+  );
 }
 
 /// Bottom-sheet scaffold used by add/edit forms.
 Future<T?> showFormSheet<T>(BuildContext context, Widget Function(BuildContext) builder) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (c) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom),
-        child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), child: builder(c)),
-      ),
-    );
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (c) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom),
+    child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), child: builder(c)),
+  ),
+);

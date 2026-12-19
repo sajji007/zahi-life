@@ -78,7 +78,7 @@ class _IslamScreenState extends ConsumerState<IslamScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(islamSettingsProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: ZAppBar(
         title: Text(context.tr('Prayer & Islam')),
         actions: [
           IconButton(
@@ -435,7 +435,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     final turn = qibla == null || heading == null ? null : ((qibla - heading + 540) % 360) - 180;
     final aligned = turn != null && turn.abs() < 4;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Qibla'))),
+      appBar: ZAppBar(title: Text(context.tr('Qibla'))),
       body: qibla == null
           ? EmptyState(icon: Icons.explore_off, text: context.tr('Choose your city in prayer settings first.'))
           : ListView(padding: const EdgeInsets.all(20), children: [
@@ -552,7 +552,7 @@ class _TasbeehScreenState extends ConsumerState<TasbeehScreen> {
     final round = count ~/ target;
     final inRound = count % target;
     return Scaffold(
-      appBar: AppBar(
+      appBar: ZAppBar(
         title: Text(context.tr('Tasbeeh')),
         actions: [
           PopupMenuButton<int>(

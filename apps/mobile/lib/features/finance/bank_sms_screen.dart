@@ -89,7 +89,7 @@ class _BankSmsScreenState extends ConsumerState<BankSmsScreen> {
     final fmt = ref.watch(fmtProvider);
     final usable = [for (var i = 0; i < _parsed.length; i++) if (_parsed[i] != null && !_skip.contains(i)) i];
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Add from bank SMS'))),
+      appBar: ZAppBar(title: Text(context.tr('Add from bank SMS'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
         Text(context.tr('Copy a bank, JazzCash or Easypaisa SMS, then press Paste. You can paste several, with an empty line between them. Zahi Life never reads your SMS inbox.'),
             style: Theme.of(context).textTheme.bodyMedium),

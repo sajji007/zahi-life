@@ -33,7 +33,7 @@ class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.tr('Tools'))),
+        appBar: ZAppBar(title: Text(context.tr('Tools'))),
         body: GridView.extent(
           maxCrossAxisExtent: 180,
           padding: const EdgeInsets.all(16),
@@ -76,7 +76,7 @@ class _ToolPage extends StatelessWidget {
   final String? note;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.tr(title))),
+        appBar: ZAppBar(title: Text(context.tr(title))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           ...children,
           if (note != null)
@@ -164,7 +164,7 @@ class _CalculatorToolState extends State<CalculatorTool> {
     final preview = evaluateExpression(_expr);
     const keys = ['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '%', '0', '.', '⌫'];
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Calculator'))),
+      appBar: ZAppBar(title: Text(context.tr('Calculator'))),
       body: Column(children: [
         Expanded(
           child: Container(
@@ -573,7 +573,7 @@ class _QrScanToolState extends State<QrScanTool> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.tr('Scan a QR code'))),
+        appBar: ZAppBar(title: Text(context.tr('Scan a QR code'))),
         body: Column(children: [
           Expanded(
             child: MobileScanner(

@@ -119,7 +119,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final repo = ref.watch(reportsRepoProvider);
     final fmt = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Reports'))),
+      appBar: ZAppBar(title: Text(context.tr('Reports'))),
       body: StreamWidget<ReportData>(
         keys: [_period],
         create: () => liveQuery(db, {db.transactions, db.tasks, db.reminderOccurrences, db.waterLogs}, () => repo.load(_period)),

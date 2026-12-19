@@ -34,7 +34,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: ZAppBar(
         title: Text(context.tr('Planner')),
         actions: [
           IconButton(

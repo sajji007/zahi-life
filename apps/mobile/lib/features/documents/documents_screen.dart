@@ -63,7 +63,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     final repo = ref.watch(documentsRepoProvider);
     final fmt = ref.watch(fmtProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Documents')), actions: [
+      appBar: ZAppBar(title: Text(context.tr('Documents')), actions: [
         IconButton(
           tooltip: _trash ? context.tr('Show documents') : context.tr('Trash'),
           icon: Icon(_trash ? Icons.folder_outlined : Icons.delete_outline),
@@ -221,14 +221,14 @@ class _DocumentViewState extends ConsumerState<DocumentView> {
       future: _load,
       builder: (c, s) {
         if (s.hasError) {
-          return Scaffold(appBar: AppBar(), body: Center(child: Text(c.tr('This file could not be opened. It may be damaged.'))));
+          return Scaffold(appBar: ZAppBar(), body: Center(child: Text(c.tr('This file could not be opened. It may be damaged.'))));
         }
-        if (!s.hasData) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+        if (!s.hasData) return Scaffold(appBar: ZAppBar(), body: const Center(child: CircularProgressIndicator()));
         final (d, bytes) = s.data!;
-        if (d == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(c.tr('This document was deleted.'))));
+        if (d == null) return Scaffold(appBar: ZAppBar(), body: Center(child: Text(c.tr('This document was deleted.'))));
         final isImage = d.mimeType?.startsWith('image/') ?? false;
         return Scaffold(
-          appBar: AppBar(title: Text(d.title), actions: [
+          appBar: ZAppBar(title: Text(d.title), actions: [
             if (bytes != null) IconButton(tooltip: c.tr('Share'), icon: const Icon(Icons.share_outlined), onPressed: () => _share(d, bytes)),
             IconButton(
               tooltip: c.tr('Edit'),

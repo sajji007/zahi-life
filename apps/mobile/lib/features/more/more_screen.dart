@@ -15,7 +15,7 @@ class MoreScreen extends ConsumerWidget {
     final modules = ref.watch(enabledModulesProvider).where((m) => m.route.startsWith('/more/')).toList();
     final large = ref.watch(settingsProvider).effectiveLargeIcons;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('More'))),
+      appBar: ZAppBar(title: Text(context.tr('More'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         GridView.count(
           crossAxisCount: large ? 2 : 3,

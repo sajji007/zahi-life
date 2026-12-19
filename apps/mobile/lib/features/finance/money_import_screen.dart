@@ -97,7 +97,7 @@ class _MoneyImportScreenState extends ConsumerState<MoneyImportScreen> {
     final r = _result;
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Import money data'))),
+      appBar: ZAppBar(title: Text(context.tr('Import money data'))),
       body: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
         SectionCard(
           title: context.tr('From another app'),
