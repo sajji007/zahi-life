@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -10,7 +11,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
+import '../../core/branding.dart';
 import '../../localization/l10n.dart';
+import '../../shared/depth.dart';
 import '../../shared/format.dart';
 import '../../shared/live.dart';
 import '../../shared/widgets.dart';
@@ -129,6 +132,24 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               : <String>[for (var i = 0; i < d.range.buckets; i++) (i % (d.range.buckets > 10 ? 5 : 1) == 0) ? '${d.range.from.add(Duration(days: i)).day}' : ''];
           final total = d.categories.fold<int>(0, (a, b) => a + b.totalMinor);
           return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+            if (ref.watch(flagsProvider).value?.weekReview ?? true) ...[
+              Raised3D(
+                colors: Brand.heroGradient,
+                onTap: () => c.push('/reports/week'),
+                child: Row(children: [
+                  const Icon(Icons.auto_graph, size: 30),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(c.tr('Week in review'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                      Text(c.tr('Money, tasks, habits, prayers and health of your week on one page.'), style: const TextStyle(fontSize: 13)),
+                    ]),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ]),
+              ),
+              const SizedBox(height: 10),
+            ],
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(children: [

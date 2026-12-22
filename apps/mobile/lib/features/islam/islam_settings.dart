@@ -145,7 +145,8 @@ class IslamSettingsNotifier extends AsyncNotifier<IslamSettings> {
   }
 
   Future<void> change(IslamSettings Function(IslamSettings s) f, {bool resyncAlerts = true}) async {
-    final next = f(state.value ?? const IslamSettings());
+    await future; // never save over settings that have not been read yet
+    final next = f(state.requireValue);
     state = AsyncData(next);
     await ref.read(settingsRepoProvider).setRaw(key, jsonEncode(next.toJson()));
     if (resyncAlerts) await syncPrayerAlerts(ref);

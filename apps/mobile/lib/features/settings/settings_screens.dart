@@ -13,7 +13,7 @@ import '../onboarding/onboarding_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../security/lock_screen.dart';
 
-const appVersion = '0.3.0';
+const appVersion = '0.4.0';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});

@@ -13,6 +13,7 @@ import '../../core/runtime_text.dart';
 import '../../database/app_database.dart';
 import '../../localization/l10n.dart';
 import '../../shared/brand_mark.dart';
+import '../../shared/clock.dart';
 import '../../shared/depth.dart';
 import '../islam/islam_screens.dart';
 import '../../services/remote_config.dart';
@@ -55,6 +56,8 @@ class DashboardScreen extends ConsumerWidget {
         if (_cardModule[c] == null || moduleOn(enabled, _cardModule[c]!)) c,
     ];
     final gap = s.compactDashboard ? 8.0 : 12.0;
+    // Cards look up "today" once when they are made, so a new day makes new cards.
+    final day = Dates.ymd(ref.watch(todayProvider));
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
@@ -80,7 +83,9 @@ class DashboardScreen extends ConsumerWidget {
           const _Announcements(),
           if (moduleOn(enabled, 'islam')) ...[const NextPrayerCard(), SizedBox(height: gap)],
           for (final c in cards) ...[
-            switch (c) {
+            KeyedSubtree(
+              key: ValueKey('$c $day'),
+              child: switch (c) {
               'tasks' => const _TasksCard(),
               'reminders' => const _RemindersCard(),
               'money' => const _MoneyCard(),
@@ -90,7 +95,8 @@ class DashboardScreen extends ConsumerWidget {
               'habits' => const _HabitsCard(),
               'quick_actions' => _QuickActions(enabled: enabled),
               _ => const SizedBox.shrink(),
-            },
+              },
+            ),
             SizedBox(height: gap),
           ],
           if (cards.isEmpty)
@@ -414,7 +420,7 @@ class _HeroHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
     final fmt = ref.watch(fmtProvider);
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider);
     final name = s.displayName?.trim();
     final t = Theme.of(context).textTheme;
     return Padding(

@@ -12,10 +12,12 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../../app/providers.dart';
 import '../../core/branding.dart';
 import '../../localization/l10n.dart';
+import '../../shared/clock.dart';
 import '../../shared/depth.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import 'islam_settings.dart';
+import 'prayer_log_screen.dart' show TodayPrayerDots;
 import 'prayer_times.dart';
 
 const _green = Color(0xFF0F766E);
@@ -103,6 +105,7 @@ class _IslamScreenState extends ConsumerState<IslamScreen> {
 
   Widget _body(BuildContext context, IslamSettings s) {
     final fmt = ref.watch(fmtProvider);
+    final flags = ref.watch(flagsProvider).value;
     final calc = s.calculator!;
     final today = calc.forDate(_now);
     var next = today.nextAfter(_now);
@@ -145,23 +148,45 @@ class _IslamScreenState extends ConsumerState<IslamScreen> {
             ]),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: SizedBox(
-            height: 110,
+        if (h != null && h.$2 == 9)
+          SectionCard(
+            title: context.tr('Ramadan'),
+            icon: Icons.nightlight_outlined,
+            accent: const Color(0xFF7C3AED),
+            onTap: (flags?.prayerLog ?? true) ? () => context.push('/more/islam/log') : null,
             child: Row(children: [
-            Expanded(child: Tile3D(icon: Icons.explore, label: context.tr('Qibla'), color: _green, onTap: () => context.push('/more/islam/qibla'))),
-            const SizedBox(width: 12),
-            Expanded(child: Tile3D(icon: Icons.touch_app, label: context.tr('Tasbeeh'), color: _gold, onTap: () => context.push('/more/islam/tasbeeh'))),
-            // Shown only when the admin turns the Quran section on.
-            if (ref.watch(flagsProvider).value?.quran ?? false) ...[
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Tile3D(
-                      icon: Icons.menu_book, label: context.tr('Quran'), color: const Color(0xFF7C3AED), onTap: () => context.push('/more/islam/quran'))),
-            ],
-          ]),
+              Expanded(child: Text('${context.tr('Sehri ends')}: ${fmt.time(today[Prayer.fajr])}')),
+              Expanded(child: Text('${context.tr('Iftar')}: ${fmt.time(today[Prayer.maghrib])}')),
+            ]),
           ),
+        GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.92,
+          children: [
+            if (flags?.prayerLog ?? true)
+              Tile3D(
+                  icon: Icons.fact_check_outlined,
+                  label: context.tr('Prayer record'),
+                  color: const Color(0xFF2563EB),
+                  onTap: () => context.push('/more/islam/log')),
+            if (flags?.duas ?? true)
+              Tile3D(
+                  icon: Icons.volunteer_activism_outlined,
+                  label: context.tr('Duas'),
+                  color: const Color(0xFFDB2777),
+                  onTap: () => context.push('/more/islam/duas')),
+            Tile3D(icon: Icons.explore, label: context.tr('Qibla'), color: _green, onTap: () => context.push('/more/islam/qibla')),
+            Tile3D(icon: Icons.touch_app, label: context.tr('Tasbeeh'), color: _gold, onTap: () => context.push('/more/islam/tasbeeh')),
+            // Shown only when the admin turns the Quran section on.
+            if (flags?.quran ?? false)
+              Tile3D(
+                  icon: Icons.menu_book, label: context.tr('Quran'), color: const Color(0xFF7C3AED), onTap: () => context.push('/more/islam/quran')),
+          ],
         ),
         SectionCard(
           title: context.tr('Today\'s prayer times'),
@@ -519,6 +544,15 @@ class _TasbeehScreenState extends ConsumerState<TasbeehScreen> {
   int? _count;
   Timer? _save;
 
+  /// Kept here because `ref` can no longer be used while the screen closes.
+  late final IslamSettingsNotifier _settings;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings = ref.read(islamSettingsProvider.notifier);
+  }
+
   void _tap(IslamSettings s) {
     final c = (_count ?? s.tasbeehCount) + 1;
     setState(() => _count = c);
@@ -534,7 +568,7 @@ class _TasbeehScreenState extends ConsumerState<TasbeehScreen> {
   void _persist() {
     final c = _count;
     if (c == null) return;
-    ref.read(islamSettingsProvider.notifier).change((s) => s.copyWith(tasbeehCount: c), resyncAlerts: false);
+    _settings.change((s) => s.copyWith(tasbeehCount: c), resyncAlerts: false);
   }
 
   @override
@@ -624,7 +658,7 @@ class NextPrayerCard extends ConsumerWidget {
     if (s == null || !s.hasLocation) {
       body = Text(context.tr('Choose your city to see prayer times.'));
     } else {
-      final now = DateTime.now();
+      final now = ref.watch(clockProvider);
       final calc = s.calculator!;
       var next = calc.forDate(now).nextAfter(now);
       next ??= (Prayer.fajr, calc.forDate(now.add(const Duration(days: 1)))[Prayer.fajr]);
@@ -645,7 +679,9 @@ class NextPrayerCard extends ConsumerWidget {
       icon: Icons.mosque_outlined,
       accent: _green,
       onTap: () => context.push('/more/islam'),
-      child: body,
+      child: (ref.watch(flagsProvider).value?.prayerLog ?? true)
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [body, const SizedBox(height: 8), const TodayPrayerDots()])
+          : body,
     );
   }
 }

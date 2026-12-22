@@ -38,6 +38,21 @@ class Normalizer {
     'दवा': 'dawa', 'बिल': 'bill', 'पानी': 'pani', 'दूध': 'doodh', 'चीनी': 'cheeni', 'और': 'aur', 'लेनी': 'leni',
     'है': 'hai', 'हैं': 'hain', 'से': 'se', 'को': 'ko', 'पर': 'par', 'लेने': 'lene', 'देने': 'dene', 'सब्ज़ी': 'sabzi',
     'सब्जी': 'sabzi', 'पांच': 'paanch', 'पाँच': 'paanch', 'सौ': 'sau', 'हज़ार': 'hazar', 'हजार': 'hazar',
+    'परसों': 'parson', 'दोपहर': 'dopahar', 'रोज़': 'roz', 'रोज': 'roz', 'हफ्ते': 'hafte', 'महीने': 'mahine', 'साल': 'saal',
+    'रुपया': 'rupay', 'रूपये': 'rupay', 'किया': 'kiya', 'दिए': 'diye', 'दिये': 'diye', 'दिया': 'diya', 'मिले': 'mile', 'मिली': 'mili',
+    'तनख्वाह': 'tankhwah', 'बिजली': 'bijli', 'में': 'mein', 'का': 'ka', 'की': 'ki', 'के': 'ke', 'ने': 'ne', 'उधार': 'udhaar',
+    'क़र्ज़': 'qarz', 'कर्ज': 'qarz', 'बचत': 'bachat', 'एक': 'ek', 'दो': 'do', 'तीन': 'teen', 'चार': 'char', 'छह': 'chay', 'सात': 'saat',
+    'आठ': 'aath', 'नौ': 'nau', 'दस': 'das', 'बीस': 'bees', 'तीस': 'tees', 'चालीस': 'chalees', 'पचास': 'pachas', 'लाख': 'lakh',
+    'लेना': 'lena', 'लाना': 'lana', 'खरीदना': 'khareedna', 'ख़रीदना': 'khareedna', 'लिए': 'liye', 'घर': 'ghar', 'दवाई': 'dawa',
+    'गोली': 'goli', 'बाज़ार': 'bazar', 'बाजार': 'bazar', 'पहुंच': 'pohanch', 'पहुँच': 'pohanch', 'कर': 'kar', 'दफ्तर': 'office',
+    'नोट': 'note', 'काम': 'kaam', 'करना': 'karna', 'पिया': 'piya', 'गिलास': 'glass', 'वज़न': 'wazan', 'वजन': 'wazan', 'किलो': 'kg',
+    'पेट्रोल': 'petrol', 'खाना': 'khana', 'किराया': 'kiraya', 'ज़कात': 'zakat', 'जकात': 'zakat',
+    // more Urdu
+    'کا': 'ka', 'نے': 'ne', 'دیا': 'diya', 'لیا': 'liya', 'خریدا': 'kharida', 'خریدے': 'kharide', 'خریدی': 'kharidi',
+    'خرچہ': 'kharch', 'خرچے': 'kharch', 'چائے': 'chai', 'ناشتہ': 'nashta', 'فیس': 'fees', 'شاپنگ': 'shopping', 'راشن': 'ration',
+    'رکشہ': 'rickshaw', 'کپڑے': 'kapray', 'کمائے': 'kamaye', 'ڈاکٹر': 'doctor', 'سودا': 'sauda', 'سامان': 'saman',
+    'ڈیڑھ': 'dedh', 'ڈھائی': 'dhai', 'پیر': 'peer', 'منگل': 'mangal', 'بدھ': 'budh', 'جمعرات': 'jumerat', 'جمعہ': 'juma',
+    'ہفتہ': 'hafta', 'اتوار': 'itwar', 'تاریخ': 'tareekh',
   };
 
   /// Roman spelling variants → canonical.

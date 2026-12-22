@@ -33,7 +33,11 @@ class FeatureFlags {
     'stepCounter': true,
     'dataImport': true,
     'accountSignIn': false,
-    'medicalRecords': false,
+    'medicalRecords': true,
+    'prayerLog': true,
+    'duas': true,
+    'shopLinks': true,
+    'weekReview': true,
     'cloudSync': false,
     'familySync': false,
     'externalAI': false,
@@ -77,6 +81,10 @@ class FeatureFlags {
   bool get dataImport => _m['dataImport']!;
   bool get accountSignIn => _m['accountSignIn']!;
   bool get medicalRecords => _m['medicalRecords']!;
+  bool get prayerLog => _m['prayerLog']!;
+  bool get duas => _m['duas']!;
+  bool get shopLinks => _m['shopLinks']!;
+  bool get weekReview => _m['weekReview']!;
   bool get cloudSync => _m['cloudSync']!;
   bool get familySync => _m['familySync']!;
   bool get externalAI => _m['externalAI']!;

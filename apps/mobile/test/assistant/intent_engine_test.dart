@@ -213,4 +213,13 @@ void main() {
       expect(engine.parse('kal doodh aur anday lene hain').intent, Intent.addShoppingItem);
     });
   });
+
+  test('Hindi script from the phone keyboard or microphone is understood', () {
+    final e = IntentEngine(clock: () => DateTime(2026, 12, 22, 12));
+    final p = e.parse('आज पांच सौ रुपये का पेट्रोल');
+    expect(p.intent, Intent.addExpense);
+    expect(p.amount, 500);
+    expect(p.category, 'fuel');
+    expect(e.parse('कल दूध और चीनी लेनी है').intent, Intent.addShoppingItem);
+  });
 }

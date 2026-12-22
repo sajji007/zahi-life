@@ -10,6 +10,14 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../assistant/voice_language.dart';
+import '../health/health_book.dart';
+import '../health/medical_records.dart';
+import '../islam/islam_settings.dart';
+import '../islam/prayer_log.dart';
+import '../quran/quran_screens.dart' show quranProgressProvider;
+import '../shopping/shop_links.dart';
+import '../../services/remote_config.dart' show announcementsProvider;
 import '../../app/providers.dart';
 import '../../database/app_database.dart';
 import '../../localization/l10n.dart';
@@ -301,6 +309,7 @@ class _RestoreSheetState extends ConsumerState<_RestoreSheet> {
       await ref.read(notificationServiceProvider).cancelAll();
       await ref.read(backupServiceProvider).restore(_preview!);
       await ref.read(settingsProvider.notifier).reload();
+      _forgetLoadedData(ref);
       try {
         await ref.read(reminderSchedulerProvider).sync();
         await ref.read(geofenceServiceProvider).syncWithOs();
@@ -581,4 +590,19 @@ class _DriveConnectSheetState extends ConsumerState<_DriveConnectSheet> {
       ),
     ]);
   }
+}
+
+/// These keep their data in memory. After a restore they must read it again,
+/// or the next change would save the old data over the restored data.
+void _forgetLoadedData(WidgetRef ref) {
+  ref.invalidate(healthBookProvider);
+  ref.invalidate(medicalBookProvider);
+  ref.invalidate(islamSettingsProvider);
+  ref.invalidate(prayerLogProvider);
+  ref.invalidate(quranProgressProvider);
+  ref.invalidate(shopLinksProvider);
+  ref.invalidate(voiceLanguageProvider);
+  ref.invalidate(flagsProvider);
+  ref.invalidate(announcementsProvider);
+  ref.invalidate(driveBackupSettingsProvider);
 }

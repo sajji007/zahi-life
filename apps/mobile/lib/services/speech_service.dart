@@ -23,7 +23,9 @@ class SpeechService {
 
   /// Picks the best device locale for the app language ("ur" → ur_PK, etc.).
   Future<String?> localeFor(String languageCode) async {
-    if (!_available) return null;
+    // Start the recogniser first; otherwise the very first command of the day
+    // would use the phone's default language instead of the chosen one.
+    if (!_available && !await init()) return null;
     final locales = await _stt.locales();
     final wanted = switch (languageCode) {
       'ur' => ['ur_PK', 'ur_IN', 'ur'],

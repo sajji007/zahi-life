@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/providers.dart';
 import '../../core/branding.dart';
 import '../../core/ids.dart';
 import '../../localization/l10n.dart';
@@ -28,6 +29,7 @@ class HealthScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(healthBookProvider);
+    final records = ref.watch(flagsProvider).value?.medicalRecords ?? true;
     final fmt = ref.watch(fmtProvider);
     final now = DateTime.now();
     return Scaffold(
@@ -60,10 +62,10 @@ class HealthScreen extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Expanded(
                       child: Tile3D(
-                          icon: Icons.description_outlined,
-                          label: context.tr('Reports'),
+                          icon: records ? Icons.folder_shared_outlined : Icons.description_outlined,
+                          label: records ? context.tr('Medical records') : context.tr('Reports'),
                           color: Brand.sky,
-                          onTap: () => context.push('/more/documents'))),
+                          onTap: () => context.push(records ? '/more/health/records' : '/more/documents'))),
                 ]),
               ),
             ),

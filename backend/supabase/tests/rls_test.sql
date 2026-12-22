@@ -32,7 +32,7 @@ select pg_temp.check((select not enabled from public.feature_flags where key = '
 -- Support: reads flags, cannot change them.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","aal":"aal2"}', false);
-select pg_temp.check((select count(*) from public.feature_flags) = 28, 'support reads flags');
+select pg_temp.check((select count(*) from public.feature_flags) = 32, 'support reads flags');
 update public.feature_flags set enabled = true where key = 'ads';
 reset role;
 select pg_temp.check((select not enabled from public.feature_flags where key = 'ads'), 'support cannot change flags');
@@ -74,7 +74,7 @@ select public.set_admin_role('user@example.com', 'analyst');
 do $$ begin perform public.set_admin_role('boss@example.com', null); raise exception 'FAILED: own role changed';
 exception when raise_exception then
   if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: own role is protected'; end $$;
-select pg_temp.check((select (public.admin_stats() ->> 'flagsTotal')::int = 28), 'stats are totals');
+select pg_temp.check((select (public.admin_stats() ->> 'flagsTotal')::int = 32), 'stats are totals');
 reset role;
 select pg_temp.check((select role from public.admin_users where user_id = '00000000-0000-0000-0000-000000000003') = 'analyst', 'role saved');
 \echo ALL RLS CHECKS PASSED

@@ -187,6 +187,16 @@ class FinanceRepository {
     return r.read<int>('bal');
   }
 
+  /// Money in each account: opening balance + income - expense.
+  Future<Map<String, int>> accountBalances() async {
+    final rows = await db.customSelect(
+      "SELECT a.id AS id, a.opening_balance_minor + COALESCE(SUM(CASE WHEN t.kind='income' THEN t.amount_minor ELSE -t.amount_minor END),0) AS bal "
+      'FROM financial_accounts a LEFT JOIN transactions t ON t.account_id = a.id AND t.deleted_at IS NULL GROUP BY a.id',
+      readsFrom: {db.transactions, db.financialAccounts},
+    ).get();
+    return {for (final r in rows) r.read<String>('id'): r.read<int>('bal')};
+  }
+
   Future<List<CategoryTotal>> totalsByCategory(DateTime from, DateTime to, {String kind = 'expense'}) async {
     final rows = await db.customSelect(
       'SELECT t.category_id AS cid, COALESCE(c.name, ?) AS name, SUM(t.amount_minor) AS total '
@@ -422,5 +432,6 @@ class FinanceRepository {
 }
 
 extension FinanceDeletes on FinanceRepository {
+  Future<void> deleteSubscription(String id) => (db.delete(db.subscriptions)..where((s) => s.id.equals(id))).go();
   Future<void> deleteSavingsGoal(String id) => (db.delete(db.savingsGoals)..where((g) => g.id.equals(id))).go();
 }

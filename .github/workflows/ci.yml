@@ -36,23 +36,36 @@ jobs:
       - name: Download the Quran text from Tanzil (unchanged; checked by a test)
         run: bash ../../scripts/fetch_quran.sh
       - run: flutter analyze
-      - run: flutter test
+      - name: Run all tests (also saves a picture of every screen)
+        run: flutter test
+        env:
+          ZL_SHOTS: ${{ github.workspace }}/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zahi-life-screens
+          path: shots
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Check Urdu translations cover every screen string
         run: python3 ../../scripts/extract_strings.py --check assets/l10n/ur.json
       - name: Use Google's copy of Maven Central first (avoids rate limits)
         run: mkdir -p ~/.gradle/init.d && cp ../../.github/gradle/central-mirror.gradle ~/.gradle/init.d/
-      - name: Build debug APK (Google test ad IDs only)
+      - name: Build test APK (release mode, test key, Google test ad IDs only)
+        # Release mode is much smaller and faster than a debug build. Without
+        # android/key.properties it is signed with the repository's test key,
+        # so it installs over earlier test builds and keeps the data.
         # The admin backend address is empty until it is put online; the app
         # then keeps its built-in defaults. Set repository variables
         # ZAHI_SUPABASE_URL and ZAHI_SUPABASE_ANON_KEY (public key) to connect.
         run: >-
-          flutter build apk --debug --target-platform android-arm64
+          flutter build apk --release --target-platform android-arm,android-arm64
           --dart-define=ZAHI_SUPABASE_URL=${{ vars.ZAHI_SUPABASE_URL }}
           --dart-define=ZAHI_SUPABASE_ANON_KEY=${{ vars.ZAHI_SUPABASE_ANON_KEY }}
       - uses: actions/upload-artifact@v4
         with:
-          name: zahi-life-debug-apk
-          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          name: zahi-life-test-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
   admin:

@@ -8,7 +8,7 @@ import 'prayer_times.dart';
 class PrayerAlerts {
   const PrayerAlerts._();
   static const baseId = 2100000000;
-  static const days = 7;
+  static const days = 14;
 
   static int idFor(int dayOffset, Prayer p) => baseId + dayOffset * 10 + p.index;
 

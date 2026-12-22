@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/runtime_text.dart';
 import '../../app/providers.dart';
@@ -549,7 +550,15 @@ class DebtsScreen extends ConsumerWidget {
                   const SizedBox(height: 6),
                   LinearProgressIndicator(value: (paid / d.amountMinor).clamp(0, 1).toDouble()),
                   if (d.dueAt != null) Text(context.tr('Due {date}', {'date': f.date(d.dueAt!)})),
-                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
+                    if (d.status == 'open' && d.direction == 'receivable')
+                      TextButton.icon(
+                        icon: const Icon(Icons.send_outlined, size: 18),
+                        label: Text(context.tr('Send reminder')),
+                        onPressed: () => SharePlus.instance.share(ShareParams(
+                            text: context.tr('Assalam-o-Alaikum {name}, a small reminder that {amount} is still due. Thank you.',
+                                {'name': d.personName, 'amount': f.money(d.amountMinor - paid, d.currency)}))),
+                      ),
                     TextButton(
                       onPressed: () async {
                         if (await confirmDialog(context, title: context.tr('Delete this record?'), danger: true, confirm: context.tr('Delete'))) {
@@ -897,11 +906,21 @@ class SubscriptionsScreen extends ConsumerWidget {
         create: () => liveQuery(db, {db.subscriptions}, () async => (await db.select(db.subscriptions).get(), await repo.monthlySubscriptionCost())),
         builder: (context, data) => data.$1.isEmpty
             ? EmptyState(icon: Icons.autorenew, text: context.tr('Track mobile packages, streaming and other repeating payments.'), actionLabel: context.tr('Add subscription'), onAction: () => _add(context, ref))
-            : ListView(children: [
+            : ListView(padding: const EdgeInsets.only(bottom: 96), children: [
                 SectionCard(child: Text(context.tr('About {amount} per month', {'amount': f.money(data.$2)}), style: Theme.of(context).textTheme.titleMedium)),
                 for (final s in data.$1)
                   SwitchListTile(
                     value: s.active,
+                    secondary: IconButton(
+                      tooltip: context.tr('Delete'),
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () async {
+                        if (await confirmDialog(context,
+                            title: context.tr('Delete {name}?', {'name': s.name}), danger: true, confirm: context.tr('Delete'))) {
+                          await repo.deleteSubscription(s.id);
+                        }
+                      },
+                    ),
                     title: Text(s.name),
                     subtitle: Text('${f.money(s.amountMinor, s.currency)} · ${context.tr(s.billingCycle[0].toUpperCase() + s.billingCycle.substring(1))}'),
                     onChanged: (v) => (db.update(db.subscriptions)..where((x) => x.id.equals(s.id)))
@@ -953,20 +972,24 @@ class AccountsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(financeRepoProvider);
+    final db = ref.watch(databaseProvider);
     final f = ref.watch(fmtProvider);
     return Scaffold(
       appBar: ZAppBar(title: Text(context.tr('Accounts'))),
       floatingActionButton: FloatingActionButton(tooltip: context.tr('Add account'), onPressed: () => _add(context, ref), child: const Icon(Icons.add)),
-      body: StreamWidget<List<AccountRow>>(
-        create: repo.watchAccounts,
-        builder: (context, list) => ListView(children: [
+      body: StreamWidget<(List<AccountRow>, Map<String, int>)>(
+        create: () => liveQuery(db, {db.financialAccounts, db.transactions}, () async => (await repo.watchAccounts().first, await repo.accountBalances())),
+        builder: (context, data) => ListView(padding: const EdgeInsets.only(bottom: 96), children: [
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(context.tr('Accounts are labels for where your money is kept (cash, bank, wallet). The app never connects to them.')),
           ),
-          for (final a in list)
+          for (final a in data.$1)
             ListTile(
               leading: const Icon(Icons.account_balance_wallet_outlined),
+              trailing: Text(f.money(data.$2[a.id] ?? a.openingBalanceMinor, a.currency),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700, color: (data.$2[a.id] ?? 0) < 0 ? Brand.danger : Brand.green)),
               title: Text(context.tr(a.name)),
               subtitle: Text(context.tr('Opening balance: {amount}', {'amount': f.money(a.openingBalanceMinor, a.currency)})),
             ),

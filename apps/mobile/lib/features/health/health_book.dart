@@ -114,21 +114,21 @@ class HealthBookNotifier extends AsyncNotifier<HealthBook> {
     }
   }
 
-  Future<void> _save(HealthBook b) async {
-    state = AsyncData(b);
-    await ref.read(settingsRepoProvider).setRaw(key, jsonEncode(b.toJson()));
+  Future<void> _change(HealthBook Function(HealthBook b) f) async {
+    await future; // never save over data that has not been read yet
+    final next = f(state.requireValue);
+    state = AsyncData(next);
+    await ref.read(settingsRepoProvider).setRaw(key, jsonEncode(next.toJson()));
   }
 
-  HealthBook get _b => state.value ?? const HealthBook();
-
-  Future<void> saveDoctor(Doctor d) => _save(HealthBook(
-        doctors: [for (final x in _b.doctors) if (x.id != d.id) x, d]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
-        appointments: _b.appointments,
+  Future<void> saveDoctor(Doctor d) => _change((b) => HealthBook(
+        doctors: [for (final x in b.doctors) if (x.id != d.id) x, d]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+        appointments: b.appointments,
       ));
 
-  Future<void> deleteDoctor(String id) => _save(HealthBook(
-        doctors: [for (final x in _b.doctors) if (x.id != id) x],
-        appointments: _b.appointments,
+  Future<void> deleteDoctor(String id) => _change((b) => HealthBook(
+        doctors: [for (final x in b.doctors) if (x.id != id) x],
+        appointments: b.appointments,
       ));
 
   /// Adds an appointment and a reminder for it (a day before and two hours
@@ -147,21 +147,21 @@ class HealthBookNotifier extends AsyncNotifier<HealthBook> {
       await ref.read(reminderSchedulerProvider).sync();
     }
     final a = Appointment(id: newId(), at: at, doctorId: doctorId, title: title, notes: notes, reminderId: reminderId);
-    await _save(HealthBook(doctors: _b.doctors, appointments: [..._b.appointments, a]));
+    await _change((b) => HealthBook(doctors: b.doctors, appointments: [...b.appointments, a]));
   }
 
-  Future<void> setDone(String id, bool done) => _save(HealthBook(
-        doctors: _b.doctors,
-        appointments: [for (final a in _b.appointments) a.id == id ? a.copyWith(done: done) : a],
+  Future<void> setDone(String id, bool done) => _change((b) => HealthBook(
+        doctors: b.doctors,
+        appointments: [for (final a in b.appointments) a.id == id ? a.copyWith(done: done) : a],
       ));
 
   Future<void> deleteAppointment(String id) async {
-    final a = _b.appointments.where((x) => x.id == id).firstOrNull;
+    final a = (await future).appointments.where((x) => x.id == id).firstOrNull;
     if (a?.reminderId != null) {
       await ref.read(reminderRepoProvider).softDelete(a!.reminderId!);
       await ref.read(reminderSchedulerProvider).sync();
     }
-    await _save(HealthBook(doctors: _b.doctors, appointments: [for (final x in _b.appointments) if (x.id != id) x]));
+    await _change((b) => HealthBook(doctors: b.doctors, appointments: [for (final x in b.appointments) if (x.id != id) x]));
   }
 }
 

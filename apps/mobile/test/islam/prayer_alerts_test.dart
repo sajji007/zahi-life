@@ -18,11 +18,11 @@ class _FakeGateway implements NotificationGateway {
 void main() {
   const karachi = IslamSettings(place: 'Karachi', lat: 24.8607, lng: 67.0011, alerts: {Prayer.fajr, Prayer.maghrib});
 
-  test('plans only chosen prayers, only in the future, for a week', () {
+  test('plans only chosen prayers, only in the future, for two weeks', () {
     final now = DateTime(2026, 12, 15, 12, 0);
     final plan = PrayerAlerts.plan(karachi, now, (p) => p.name, 'body');
-    // today's fajr has passed, maghrib has not: 1 + 6 days x 2
-    expect(plan.length, 13);
+    // today's fajr has passed, maghrib has not: 1 + 13 days x 2
+    expect(plan.length, 27);
     expect(plan.every((n) => n.fireAt.isAfter(now)), isTrue);
     expect(plan.map((n) => n.id).toSet().length, plan.length);
     expect(plan.every((n) => PrayerAlerts.reservedIds.contains(n.id)), isTrue);
@@ -38,9 +38,9 @@ void main() {
     final g = _FakeGateway();
     final now = DateTime(2026, 12, 15, 12, 0);
     await PrayerAlerts.sync(g, karachi, (p) => p.name, '', now: now);
-    expect(g.scheduled.length, 13);
+    expect(g.scheduled.length, 27);
     await PrayerAlerts.sync(g, karachi.copyWith(alerts: {Prayer.isha}), (p) => p.name, '', now: now);
-    expect(g.scheduled.length, 7);
+    expect(g.scheduled.length, 14);
     expect(g.scheduled.values.every((n) => n.title == 'isha'), isTrue);
   });
 

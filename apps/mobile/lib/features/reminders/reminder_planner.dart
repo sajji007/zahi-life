@@ -51,8 +51,10 @@ class ReminderPlanner {
 
   /// Deterministic 31-bit id (FNV-1a) so re-planning the same occurrence
   /// always produces the same notification id and never duplicates.
-  static int notificationId(String reminderId, DateTime occurrence, int offsetMinutes) {
-    final key = '$reminderId|${occurrence.millisecondsSinceEpoch ~/ 60000}|$offsetMinutes';
+  /// [content] is what the notification shows: when the user edits the text,
+  /// the id changes, so sync replaces the old notification.
+  static int notificationId(String reminderId, DateTime occurrence, int offsetMinutes, [String content = '']) {
+    final key = '$reminderId|${occurrence.millisecondsSinceEpoch ~/ 60000}|$offsetMinutes|$content';
     var h = 0x811c9dc5;
     for (final c in key.codeUnits) {
       h ^= c;
@@ -104,7 +106,7 @@ class ReminderPlanner {
   }
 
   PlannedNotification _make(ReminderRow r, DateTime occ, DateTime fire, int offset) => PlannedNotification(
-        id: notificationId(r.id, occ, offset),
+        id: notificationId(r.id, occ, offset, '${r.title}|${r.notes ?? ''}|${r.kind}|${fire.millisecondsSinceEpoch ~/ 60000}'),
         reminderId: r.id,
         occurrence: occ,
         fireAt: fire,

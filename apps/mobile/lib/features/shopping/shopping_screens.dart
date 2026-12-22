@@ -13,6 +13,8 @@ import '../../shared/live.dart';
 import '../../shared/widgets.dart';
 import '../../core/branding.dart';
 import 'shopping_categories.dart';
+import 'shop_sheet.dart';
+import 'shopping_line.dart';
 import 'shopping_repository.dart';
 
 class ShoppingListsScreen extends ConsumerWidget {
@@ -129,13 +131,10 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   Future<void> _addItem() async {
     final text = _add.text.trim();
     if (text.isEmpty) return;
-    // "2 kg sugar" / "sugar" — quantity prefix is optional.
-    final m = RegExp(r'^(\d+(?:\.\d+)?)\s*([a-zA-Z]{1,6})?\s+(.+)$').firstMatch(text);
+    // "2 kg sugar", "cheeni 2 kilo", or several items with commas.
     final repo = ref.read(shoppingRepoProvider);
-    if (m != null) {
-      await repo.addItem(widget.listId, m.group(3)!, quantity: double.parse(m.group(1)!), unit: m.group(2));
-    } else {
-      await repo.addItem(widget.listId, text);
+    for (final line in parseShoppingText(text)) {
+      await repo.addItem(widget.listId, line.name, quantity: line.quantity, unit: line.unit);
     }
     _add.clear();
   }
@@ -302,11 +301,19 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           if (i.actualMinor != null) context.tr('Paid {amount}', {'amount': f.money(i.actualMinor!)}),
           if (i.transactionId != null) context.tr('Recorded'),
         ].join(' · ')),
-        secondary: IconButton(
-          tooltip: context.tr('Edit item'),
-          icon: const Icon(Icons.edit_outlined),
-          onPressed: () => _editItem(i),
-        ),
+        secondary: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (!i.purchased && (ref.watch(flagsProvider).value?.shopLinks ?? true))
+            IconButton(
+              tooltip: context.tr('Find online'),
+              icon: const Icon(Icons.travel_explore),
+              onPressed: () => showShopSheet(context, i.name),
+            ),
+          IconButton(
+            tooltip: context.tr('Edit item'),
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _editItem(i),
+          ),
+        ]),
       ),
     );
   }

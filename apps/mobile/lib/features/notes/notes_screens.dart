@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../app/providers.dart';
 import '../../database/app_database.dart';
 import '../../localization/l10n.dart';
+import '../../services/speech_service.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../security/lock_screen.dart';
@@ -228,17 +229,19 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
   late bool _favorite = widget.note?.favorite ?? false;
   late bool _locked = widget.note?.locked ?? false;
   bool _listening = false;
+  late final SpeechService _speech;
   String? _id;
 
   @override
   void initState() {
     super.initState();
     _id = widget.note?.id;
+    _speech = ref.read(speechServiceProvider);
   }
 
   @override
   void dispose() {
-    if (_listening) ref.read(speechServiceProvider).cancel();
+    if (_listening) _speech.cancel();
     super.dispose();
   }
 
@@ -280,7 +283,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
   }
 
   Future<void> _dictate() async {
-    final speech = ref.read(speechServiceProvider);
+    final speech = _speech;
     if (_listening) {
       await speech.stop();
       setState(() => _listening = false);

@@ -6,6 +6,7 @@ import '../finance/finance_repository.dart';
 import '../notes/notes_repository.dart';
 import '../places/places_repository.dart';
 import '../reminders/reminder_repository.dart';
+import '../shopping/shopping_line.dart';
 import '../shopping/shopping_repository.dart';
 import '../tasks/task_repository.dart';
 import '../wellness/wellness_repository.dart';
@@ -244,7 +245,9 @@ class CommandExecutor {
         final listId = await shopping.defaultListId();
         final ids = <String>[];
         for (final item in d.items.map((e) => e.trim()).where((e) => e.isNotEmpty)) {
-          ids.add(await shopping.addItem(listId, item));
+          final line = parseShoppingLine(item); // "2 kg cheeni" -> cheeni, 2, kg
+          if (line.name.isEmpty) continue;
+          ids.add(await shopping.addItem(listId, line.name, quantity: line.quantity, unit: line.unit));
         }
         return ExecutionResult('{count} items added to shopping list', args: {'count': ids.length}, undo: () async {
           for (final i in ids) {

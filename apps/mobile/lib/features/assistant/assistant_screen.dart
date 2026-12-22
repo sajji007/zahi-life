@@ -9,6 +9,8 @@ import '../../localization/l10n.dart';
 import '../../shared/format.dart';
 import '../../shared/recurrence_picker.dart';
 import '../../shared/widgets.dart';
+import '../../services/speech_service.dart';
+import 'voice_language.dart';
 import 'command_executor.dart';
 import 'engine/intent.dart';
 import 'ai/ai_providers.dart';
@@ -73,29 +75,35 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   final _input = TextEditingController();
   final _log = <_Exchange>[];
   bool _listening = false;
+  late final SpeechService _speech;
   String _partial = '';
 
   @override
   void initState() {
     super.initState();
+    _speech = ref.read(speechServiceProvider);
     if (widget.autoListen) WidgetsBinding.instance.addPostFrameCallback((_) => _listen());
   }
 
   @override
   void dispose() {
-    if (_listening) ref.read(speechServiceProvider).cancel();
+    if (_listening) _speech.cancel();
+    _input.dispose();
     super.dispose();
   }
 
   Future<void> _listen() async {
-    final speech = ref.read(speechServiceProvider);
+    final speech = _speech;
     if (_listening) {
       await speech.stop();
-      setState(() => _listening = false);
+      if (mounted) setState(() => _listening = false);
       return;
     }
     try {
-      final locale = await speech.localeFor(ref.read(settingsProvider).language);
+      final choice = await ref.read(voiceLanguageProvider.future);
+      if (!mounted) return;
+      final locale = await speech.localeFor(resolveVoiceLanguage(choice, ref.read(settingsProvider).language));
+      if (!mounted) return;
       setState(() {
         _listening = true;
         _partial = '';
@@ -240,6 +248,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     ? (_partial.isEmpty ? context.tr('Listening…') : _partial)
                     : context.tr('Tap the mic and speak in Urdu, Roman Urdu or English. I always show you what I understood before saving money or health records.'),
                 textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'auto', label: Text(context.tr('App language'))),
+                    const ButtonSegment(value: 'ur', label: Text('اردو')),
+                    const ButtonSegment(value: 'en', label: Text('English')),
+                  ],
+                  selected: {ref.watch(voiceLanguageProvider).value ?? 'auto'},
+                  onSelectionChanged: (v) => ref.read(voiceLanguageProvider.notifier).set(v.first),
+                ),
               ),
               const SizedBox(height: 16),
               for (final ex in _log)

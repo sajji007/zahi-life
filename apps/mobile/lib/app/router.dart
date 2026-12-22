@@ -30,6 +30,10 @@ import '../features/finance/money_import_screen.dart';
 import '../features/islam/islam_screens.dart';
 import '../features/quran/quran_screens.dart';
 import '../features/health/health_screens.dart';
+import '../features/health/medical_screens.dart';
+import '../features/islam/prayer_log_screen.dart';
+import '../features/quran/duas_screen.dart';
+import '../features/reports/week_review_screen.dart';
 import '../localization/l10n.dart';
 import 'providers.dart';
 
@@ -72,7 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [r('/home', (_) => const DashboardScreen())]),
           StatefulShellBranch(routes: [r('/planner', (_) => const PlannerScreen())]),
           StatefulShellBranch(routes: [r('/assistant', (s) => AssistantScreen(autoListen: s.uri.queryParameters['listen'] == '1'))]),
-          StatefulShellBranch(routes: [r('/reports', (_) => const ReportsScreen())]),
+          StatefulShellBranch(routes: [r('/reports', (_) => const ReportsScreen(), routes: [r('week', (_) => const WeekReviewScreen())])]),
           StatefulShellBranch(routes: [
             r('/more', (_) => const MoreScreen(), routes: [
               r('finance', (s) => s.uri.queryParameters['add'] == 'expense' ? const FinanceAddOnOpen() : const FinanceScreen(), routes: [
@@ -93,12 +97,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               r('notes', (_) => const NotesScreen()),
               r('places', (_) => const PlacesScreen()),
               r('wellness', (_) => const WellnessScreen()),
-              r('health', (_) => const HealthScreen()),
+              r('health', (_) => const HealthScreen(), routes: [r('records', (_) => const MedicalRecordsScreen())]),
               r('account', (_) => const AccountScreen()),
               r('family', (_) => const FamilyScreen()),
               r('islam', (_) => const IslamScreen(), routes: [
                 r('qibla', (_) => const QiblaScreen()),
                 r('tasbeeh', (_) => const TasbeehScreen()),
+                r('log', (_) => const PrayerLogScreen()),
+                r('duas', (_) => const DuasScreen()),
                 r('quran', (_) => const QuranScreen(), routes: [
                   r(':surah', (s) => SurahScreen(
                         surah: int.tryParse(s.pathParameters['surah'] ?? '') ?? 0,

@@ -112,6 +112,15 @@ void main() {
     expect(gw.pending, isEmpty);
   });
 
+  test('editing the text replaces the waiting notification', () async {
+    final id = await repo.create(title: 'Old name', startAt: DateTime(2099, 12, 16, 9), now: now);
+    final near = DateTime(2099, 12, 16, 8);
+    await scheduler.sync(now: near);
+    await repo.update((await repo.byId(id))!.copyWith(title: 'New name'));
+    await scheduler.sync(now: near);
+    expect(gw.pending.values.map((p) => p.title), ['New name']);
+  });
+
   test('payload round trip and stable ids', () {
     final occ = DateTime(2025, 12, 16, 9);
     final a = ReminderPlanner.notificationId('abc', occ, 0);
