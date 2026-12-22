@@ -213,7 +213,8 @@ class BarChart extends StatelessWidget {
                         child: l.isEmpty
                             ? null
                             : OverflowBox(
-                                maxWidth: 40,
+                                minWidth: 0,
+                                maxWidth: 80,
                                 child: Text(l, textAlign: TextAlign.center, maxLines: 1, textScaler: TextScaler.noScaling, style: t.textTheme.labelSmall),
                               ),
                       ),
