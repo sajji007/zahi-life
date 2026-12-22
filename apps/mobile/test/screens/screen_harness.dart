@@ -115,6 +115,7 @@ Future<void> _seed(ProviderContainer c, AppDatabase db) async {
 void screenTests(String name, AppSettings settings, {Size size = const Size(360, 780)}) {
   testWidgets('every screen opens: $name', (tester) async {
     await tester.runAsync(() => loadFonts(urdu: settings.language == 'ur'));
+    rootBundle.clear(); // a load begun in an earlier test never ends in this one
     debugDisableShadows = false;
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = size * 2;

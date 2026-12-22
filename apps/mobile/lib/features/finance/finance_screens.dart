@@ -19,7 +19,7 @@ import 'finance_repository.dart';
 
 /// Category names are stored in English and translated for display.
 String categoryLabel(BuildContext context, String name) =>
-    context.tr(name.isEmpty ? name : name[0].toUpperCase() + name.substring(1));
+    context.tr(name.isEmpty ? name : name[0].toUpperCase() + name.substring(1).replaceAll('_', ' '));
 
 class FinanceOverview {
   FinanceOverview(this.balance, this.month, this.today, this.categories, this.budgets, this.series);
@@ -105,7 +105,7 @@ class FinanceScreen extends ConsumerWidget {
             child: BarChart(
               values: o.series,
               labels: [
-                for (var i = 6; i >= 0; i--) f.shortDate(DateTime.now().subtract(Duration(days: i))).split(' ').first,
+                for (var i = 6; i >= 0; i--) '${DateTime.now().subtract(Duration(days: i)).day}',
               ],
               semanticsLabel: context.tr('Bar chart of daily spending for the last 7 days'),
             ),

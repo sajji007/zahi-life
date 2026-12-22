@@ -166,7 +166,7 @@ class HabitTile extends ConsumerWidget {
           ListTile(leading: const Icon(Icons.edit_outlined), title: Text(c.tr('Edit')), onTap: () => Navigator.pop(c, 'edit')),
           ListTile(
               leading: const Icon(Icons.exposure),
-              title: Text(c.tr("Change today's count")),
+              title: Text(c.tr('Change today\'s count')),
               onTap: () => Navigator.pop(c, 'count')),
           ListTile(
             leading: Icon(h.isArchived ? Icons.unarchive_outlined : Icons.archive_outlined),
@@ -190,7 +190,7 @@ class HabitTile extends ConsumerWidget {
         final v = await showDialog<String>(
           context: context,
           builder: (d) => AlertDialog(
-            title: Text(d.tr("Today's count")),
+            title: Text(d.tr('Today\'s count')),
             content: TextField(controller: c, autofocus: true, keyboardType: TextInputType.number),
             actions: [
               TextButton(onPressed: () => Navigator.pop(d), child: Text(d.tr('Cancel'))),

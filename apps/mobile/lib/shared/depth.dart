@@ -156,6 +156,7 @@ class Tile3D extends StatelessWidget {
               Text(label,
                   textAlign: TextAlign.center,
                   maxLines: 2,
+                  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
                   overflow: TextOverflow.ellipsis,
                   style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
               ]),

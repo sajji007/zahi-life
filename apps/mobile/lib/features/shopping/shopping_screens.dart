@@ -264,7 +264,8 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             _FrequentItems(listId: widget.listId, onAdd: (name) => ref.read(shoppingRepoProvider).addItem(widget.listId, name)),
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+                // room for the round mic button of the bottom bar
+                padding: const EdgeInsets.fromLTRB(16, 4, 8, 34),
                 child: Row(children: [
                   Expanded(
                     child: TextField(

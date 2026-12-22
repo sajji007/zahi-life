@@ -130,14 +130,22 @@ class _IslamScreenState extends ConsumerState<IslamScreen> {
                   style: const TextStyle(fontSize: 13, color: Color(0xDDFFFFFF))),
               const SizedBox(height: 14),
               Text(context.tr('Next prayer'), style: const TextStyle(fontSize: 13, color: Color(0xDDFFFFFF))),
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(prayerName(tr, next.$1), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
-                const SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: Text(fmt.time(next.$2), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              Row(children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text(prayerName(tr, next.$1), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
+                      const SizedBox(width: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Text(fmt.time(next.$2), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                      ),
+                    ]),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(20)),

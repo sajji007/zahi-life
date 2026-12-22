@@ -129,7 +129,7 @@ class _TasksCard extends ConsumerWidget {
     final fmt = ref.watch(fmtProvider);
     return SectionCard(
       accent: Brand.accentFor('tasks'),
-      title: context.tr("Today's tasks"),
+      title: context.tr('Today\'s tasks'),
       icon: Icons.check_circle_outline,
       onTap: () => context.go('/planner'),
       child: StreamWidget<(List<TaskRow>, int)>(
@@ -432,7 +432,7 @@ class _HeroHeader extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
-                name == null || name.isEmpty ? context.tr(greetingFor(now)) : '${context.tr(greetingFor(now))}, $name',
+                name == null || name.isEmpty ? context.tr(greetingFor(now)) : '${context.tr(greetingFor(now))}${s.language == 'ur' ? '،' : ','} $name',
                 style: t.titleLarge?.copyWith(color: const Color(0xFFFFFFFF), fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),

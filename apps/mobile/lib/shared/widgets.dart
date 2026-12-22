@@ -186,7 +186,11 @@ class BarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Semantics(
+    // Bars are painted left to right, so the labels must run the same way in
+    // Urdu too; otherwise each bar would sit above the wrong day.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Semantics(
       label: semanticsLabel,
       child: SizedBox(
         height: height + (labels.isEmpty ? 0 : 18),
@@ -203,12 +207,22 @@ class BarChart extends StatelessWidget {
                 children: [
                   for (final l in labels)
                     Expanded(
-                      child: Text(l, textAlign: TextAlign.center, maxLines: 1, style: t.textTheme.labelSmall),
+                      // Wider than its slot, so "31" is not cut to "3" in a month of bars.
+                      child: SizedBox(
+                        height: 18,
+                        child: l.isEmpty
+                            ? null
+                            : OverflowBox(
+                                maxWidth: 40,
+                                child: Text(l, textAlign: TextAlign.center, maxLines: 1, textScaler: TextScaler.noScaling, style: t.textTheme.labelSmall),
+                              ),
+                      ),
                     ),
                 ],
               ),
           ],
         ),
+      ),
       ),
     );
   }

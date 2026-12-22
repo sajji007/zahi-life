@@ -159,7 +159,8 @@ class AppShell extends ConsumerWidget {
               onPressed: () => context.go('/assistant?listen=1'),
               child: Icon(Icons.mic, size: large ? 34 : 26),
             ),
-      bottomNavigationBar: NavigationBar(
+      // Five labels share the width, so very large text is limited here only.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.1, child: NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -170,7 +171,7 @@ class AppShell extends ConsumerWidget {
           NavigationDestination(icon: const Icon(Icons.insights_outlined), selectedIcon: const Icon(Icons.insights), label: context.tr('Reports')),
           NavigationDestination(icon: const Icon(Icons.grid_view_outlined), selectedIcon: const Icon(Icons.grid_view), label: context.tr('More')),
         ],
-      ),
+      )),
     );
   }
 }
