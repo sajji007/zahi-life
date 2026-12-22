@@ -1,15 +1,15 @@
 # Implementation status
 
-Last updated: 2026-12-19. Version 0.3.0 (third test build, not released).
+Last updated: 2026-12-22. Version 0.4.0 (fourth test build, not released).
 
 Legend: **Built** = code exists and is wired into the app. **Tested** = automated tests ran and passed in this environment. **Device** = checked on a real Android phone (none yet).
 
 ## How it was checked
 - `flutter analyze`: no issues.
-- `flutter test`: 205 tests pass and 1 is skipped on this machine (the Quran file check, which runs in CI where the Tanzil file is downloaded).
-- `scripts/extract_strings.py --check`: every on-screen string passed to `tr()` has an Urdu translation (938 strings).
+- `flutter test`: 230 tests pass in CI, including three that open every screen with data (English, English senior mode, Urdu) and fail on anything that does not fit.
+- `scripts/extract_strings.py --check`: every on-screen string passed to `tr()` has an Urdu translation.
 - Admin panel: 13 Vitest tests pass; `vite build` succeeds.
-- Backend: all three migrations run on Postgres 16 and 34 access checks pass (17 admin rules, 17 cloud copy and family sharing rules) (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
+- Backend: all four migrations run on Postgres 16 and 34 access checks pass (17 admin rules, 17 cloud copy and family sharing rules) (`backend/supabase/tests/run_local.sh`, with a small stand-in for Supabase's `auth` schema). Edge functions type-check and 3 Deno tests pass.
 - **Android build (0.1.0):** on 2026-12-15 GitHub Actions compiled the Kotlin code and built an arm64 debug APK (CI run 49500801909, artifact `zahi-life-debug-apk`, kept 14 days). Nothing has been run on a phone or emulator yet.
 
 ## Mobile app
@@ -56,7 +56,11 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | Account sign-in by email code | Built, tested (fake server) | Off (`accountSignIn`) and needs the backend online. |
 | Cloud copy (locked backup in the user's account, newest 3) | Built, tested (fake server) | Off (`cloudSync`); needs backend. Real multi-phone live sync is not built: a copy replaces data on restore. |
 | Family sharing: one shopping list and one expense list, locked with a family key from the invite code | Built, tested (fake server and real database rules) | Off (`familySync`); needs backend. |
-| Medical records module | Not built | Flag exists and is off. |
+| Medical records and emergency card, for the user and family members | Built, tested | Switch `medicalRecords`, on. Camera and gallery need a phone check. |
+| Prayer record, qaza count, fasts, sehri/iftar | Built, tested | Switch `prayerLog`. |
+| Duas from the Quran (22) | Built, tested | Switch `duas`. Arabic comes only from the bundled Tanzil text; the simple meanings should be read once by a scholar before release. |
+| Find shopping items online (Daraz, Google Shopping, own links) | Built, tested (logic) | Switch `shopLinks`. Links not opened on a phone yet. |
+| Week in review | Built, tested | Switch `weekReview`. |
 
 ## Admin panel (`apps/admin`)
 
@@ -64,7 +68,7 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | --- | --- |
 | Sign-in with second factor (TOTP) in Supabase mode; demo mode without a backend | Built |
 | Roles: super admin, admin, support, content editor, finance viewer, analyst | Built, tested |
-| Feature flags (on/off, rollout %, minimum version), including every module added in 0.2.0 and 0.3.0 | Built, tested. The app applies rollout % once the backend is online. |
+| Feature flags (on/off, rollout %, minimum version), including every module added in 0.2.0, 0.3.0 and 0.4.0 | Built, tested. The app applies rollout % once the backend is online. |
 | Plans and prices | Built |
 | Announcements (plain text, English/Urdu) | Built, tested. The app shows them once the backend is online. |
 | Admin users and audit log | Built, tested |

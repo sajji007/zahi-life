@@ -113,6 +113,7 @@ class NotificationService implements NotificationGateway {
   }
 
   Future<bool> refreshExactAlarmState() async {
+    if (!_ready) return _exactAllowed;
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     _exactAllowed = await android?.canScheduleExactNotifications() ?? false;
     return _exactAllowed;

@@ -64,3 +64,13 @@ None of these have been done yet. Use at least two phones: one recent (Android 1
 - [ ] A reminder made from a vehicle or document shows its title in Urdu when the app is in Urdu.
 - [ ] Settings → Import money data: try a real Hysab Kytab export and a bank statement; importing the same file twice adds nothing.
 - [ ] After the backend is online: sign in with an email code, save and restore a cloud copy, create a family on one phone and join with the code on another.
+
+## Added in 0.4.0
+- [ ] 0.4.0 (release-mode test APK) installs over 0.3.0 without uninstalling, and data is kept.
+- [ ] Medical records: add one with a camera photo, open the photo, set a next date and see the reminder.
+- [ ] Emergency card: call button opens the dialer; share asks first.
+- [ ] Prayer record: tap a prayer on the home card and on its own screen; qaza goes up when marked missed.
+- [ ] Duas: the Arabic marks draw correctly on this phone.
+- [ ] Shopping: "Find online" opens Daraz and Google Shopping with the item name.
+- [ ] Voice: choose Urdu, close the app fully, reopen, and speak at once: Urdu is recognised the first time.
+- [ ] Rename a reminder: the notification shows the new name.

@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.0 — 2026-12-22 (test build, not released)
+New
+- Medical records: reports, prescriptions, vaccines, visits and treatments for you and your family, with photos locked in Documents, a next-date reminder, and an emergency card (blood group, allergies, who to call).
+- Prayer record: five prayers a day (on time, jamaat, late, missed, excused), full days in a row, qaza count, fasts, sehri and iftar times. Also on the home screen card.
+- 22 duas from the Quran. The Arabic is read as whole ayat from the bundled Tanzil text; the simple meaning is in English and Urdu.
+- Shopping: "Find online" (Daraz, Google Shopping, or your own shop links); amounts are read before or after the name ("cheeni 2 kilo", "aadha kilo gosht"), and several items can be typed with commas.
+- Week in review: money, tasks, reminders, habits, prayers, water, sleep and steps of a week, compared with the week before.
+- Voice: choose the language the microphone listens for; many more Urdu and Hindi-script words are understood.
+- Money: each account shows its balance, a subscription can be deleted, and a polite reminder can be sent for udhaar.
+- Search also finds bills, habits, documents, doctors and medical records.
+- Four new admin switches: prayerLog, duas, shopLinks, weekReview. medicalRecords is now on by default.
+
+Fixed
+- After restoring a backup, doctors, prayer settings and other in-memory data kept the old values and could overwrite the restored data.
+- The first voice command after opening the app did not use the chosen language.
+- Editing a reminder's text left the old text in the waiting notification.
+- "Next prayer" and "today" on the home screen went stale when the app stayed open.
+- Leaving the Tasbeeh screen threw an error.
+- Charts in Urdu had their day labels in the opposite order to the bars; days above 9 were cut to one digit; the 7-day chart in English said "Dec" under every bar.
+- Money categories and some titles were still English in Urdu.
+- Labels and buttons that did not fit on small screens or with large text.
+- Prayer alerts are planned for 14 days instead of 7.
+
+Build
+- The test APK is now a release-mode build: smaller and faster. It is signed with the same test key.
+- Tests open every screen in English, Urdu and senior mode and fail if anything does not fit.
+
 ## 0.3.0 — 2026-12-19 (test build, not released)
 - New 3D look on every screen: gradient top bars with rounded corners, raised cards that fade in, softer fields, buttons, dialogs and sheets, smooth page changes, and a new 3D app icon (adaptive on Android 8+).
 - Urdu PDF reports with the Noto Naskh Arabic font, laid out right to left.
