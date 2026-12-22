@@ -24,6 +24,8 @@ import '../finance/finance_screens.dart';
 import '../notes/notes_screens.dart';
 import '../reminders/reminders_screen.dart';
 import '../tasks/planner_screen.dart';
+import '../assistant/listen_request.dart';
+import '../daily/my_day_card.dart';
 
 String greetingFor(DateTime now) {
   final h = now.hour;
@@ -35,7 +37,6 @@ String greetingFor(DateTime now) {
 
 /// Which module a dashboard card belongs to.
 const _cardModule = {
-  'tasks': 'tasks',
   'reminders': 'reminders',
   'money': 'finance',
   'bills': 'finance',
@@ -79,21 +80,23 @@ class DashboardScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
         children: [
           const _HeroHeader(),
+          _QuickActions(enabled: enabled),
           SizedBox(height: gap),
           const _Announcements(),
+          const DaySetupCard(),
+          const MyDayCard(),
+          SizedBox(height: gap),
           if (moduleOn(enabled, 'islam')) ...[const NextPrayerCard(), SizedBox(height: gap)],
           for (final c in cards) ...[
             KeyedSubtree(
               key: ValueKey('$c $day'),
               child: switch (c) {
-              'tasks' => const _TasksCard(),
               'reminders' => const _RemindersCard(),
               'money' => const _MoneyCard(),
               'bills' => const _BillsCard(),
               'shopping' => const _ShoppingCard(),
               'wellness' => const _WellnessCard(),
               'habits' => const _HabitsCard(),
-              'quick_actions' => _QuickActions(enabled: enabled),
               _ => const SizedBox.shrink(),
               },
             ),
@@ -115,64 +118,6 @@ class DashboardScreen extends ConsumerWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _TasksCard extends ConsumerWidget {
-  const _TasksCard();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final db = ref.watch(databaseProvider);
-    final repo = ref.watch(taskRepoProvider);
-    final fmt = ref.watch(fmtProvider);
-    return SectionCard(
-      accent: Brand.accentFor('tasks'),
-      title: context.tr('Today\'s tasks'),
-      icon: Icons.check_circle_outline,
-      onTap: () => context.go('/planner'),
-      child: StreamWidget<(List<TaskRow>, int)>(
-        create: () => liveQuery(db, {db.tasks}, () async {
-          final s = Dates.startOfDay(DateTime.now());
-          final rows = await (db.select(db.tasks)
-                ..where((t) =>
-                    t.deletedAt.isNull() &
-                    t.isArchived.equals(false) &
-                    t.parentId.isNull() &
-                    t.status.equals('open') &
-                    t.dueAt.isSmallerThanValue(s.add(const Duration(days: 1))))
-                ..orderBy([(t) => OrderingTerm.asc(t.dueAt)])
-                ..limit(5))
-              .get();
-          return (rows, await repo.countOpen(overdueOnly: true));
-        }),
-        builder: (c, data) {
-          final (rows, overdue) = data;
-          if (rows.isEmpty) return Text(c.tr('Nothing due today.'));
-          return Column(children: [
-            if (overdue > 0)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(c.tr('{n} overdue', {'n': overdue}), style: TextStyle(color: Theme.of(c).colorScheme.error)),
-              ),
-            for (final t in rows)
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: false,
-                title: Text(t.title),
-                subtitle: t.dueAt == null
-                    ? null
-                    : Text(fmt.relative(t.dueAt!, today: c.tr('Today'), tomorrow: c.tr('Tomorrow'), yesterday: c.tr('Yesterday'))),
-                onChanged: (_) async {
-                  await repo.complete(t.id);
-                  if (c.mounted) showSnack(c, c.tr('Task done'), actionLabel: c.tr('Undo'), onAction: () => repo.reopen(t.id));
-                },
-              ),
-          ]);
-        },
       ),
     );
   }
@@ -372,6 +317,7 @@ class _HabitsCard extends ConsumerWidget {
   }
 }
 
+/// One-tap adding, right under the greeting: the things people write daily.
 class _QuickActions extends ConsumerWidget {
   const _QuickActions({required this.enabled});
   final List<ModuleDef> enabled;
@@ -379,35 +325,41 @@ class _QuickActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final large = ref.watch(settingsProvider).effectiveLargeIcons;
     final actions = <(IconData, String, Color, VoidCallback)>[
-      if (moduleOn(enabled, 'finance')) ...[
-        (Icons.remove_circle_outline, 'Expense', Brand.rose, () => showTransactionSheet(context, ref)),
-        (Icons.add_circle_outline, 'Income', Brand.emerald, () => showTransactionSheet(context, ref, kind: 'income')),
-      ],
-      if (moduleOn(enabled, 'tasks')) (Icons.add_task, 'Task', Brand.royalBlue, () => showTaskSheet(context, ref)),
-      if (moduleOn(enabled, 'reminders')) (Icons.alarm_add, 'Reminder', Brand.orange, () => showReminderSheet(context, ref)),
-      if (moduleOn(enabled, 'notes')) (Icons.note_add_outlined, 'Note', Brand.amber, () => openNoteEditor(context)),
-      if (moduleOn(enabled, 'shopping')) (Icons.add_shopping_cart, 'Shopping', Brand.pink, () => context.push('/more/shopping')),
+      if (moduleOn(enabled, 'finance')) (Icons.remove, context.tr('Expense'), Brand.rose, () => showTransactionSheet(context, ref)),
+      if (moduleOn(enabled, 'finance')) (Icons.add, context.tr('Income'), Brand.emerald, () => showTransactionSheet(context, ref, kind: 'income')),
+      if (moduleOn(enabled, 'tasks')) (Icons.add_task, context.tr('Task'), Brand.royalBlue, () => showTaskSheet(context, ref)),
+      if (moduleOn(enabled, 'reminders')) (Icons.alarm_add, context.tr('Reminder'), Brand.orange, () => showReminderSheet(context, ref)),
+      if (moduleOn(enabled, 'daily')) (Icons.local_drink_outlined, context.tr('Daily household'), Brand.sky, () => context.push('/more/daily')),
+      if (moduleOn(enabled, 'shopping')) (Icons.add_shopping_cart, context.tr('Shopping'), Brand.pink, () => context.push('/more/shopping')),
+      if (moduleOn(enabled, 'notes')) (Icons.note_add_outlined, context.tr('Note'), Brand.amber, () => openNoteEditor(context)),
     ];
     if (actions.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(context.tr('Quick add'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        ),
-        GridView.count(
-          crossAxisCount: large ? 2 : 3,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: large ? 1.4 : 1.05,
-          children: [
-            for (final (icon, label, color, onTap) in actions)
-              Tile3D(icon: icon, label: context.tr(label), color: color, onTap: onTap, large: large),
-          ],
-        ),
+    final size = large ? 60.0 : 50.0;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (icon, label, color, onTap) in actions)
+          InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: SizedBox(
+              width: size + 26,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(children: [
+                  Bubble3D(icon: icon, color: color, size: size),
+                  const SizedBox(height: 6),
+                  Text(label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            ),
+          ),
       ]),
     );
   }
@@ -447,7 +399,7 @@ class _HeroHeader extends ConsumerWidget {
             button: true,
             label: context.tr('Speak a command'),
             child: GestureDetector(
-              onTap: () => context.go('/assistant?listen=1'),
+              onTap: () => openMic(context, ref),
               child: Container(
                 width: 74,
                 height: 74,

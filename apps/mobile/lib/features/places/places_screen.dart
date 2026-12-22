@@ -10,6 +10,7 @@ import '../../services/geofence_service.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import 'geofence_policy.dart';
+import '../../core/digits.dart';
 
 const placeKindNames = {
   'home': 'Home',
@@ -296,7 +297,7 @@ class _PlaceFormState extends ConsumerState<PlaceForm> {
   }
 
   Future<void> _save() async {
-    final lat = double.tryParse(_lat.text.trim()), lng = double.tryParse(_lng.text.trim());
+    final lat = readDouble(_lat.text), lng = readDouble(_lng.text);
     if (_name.text.trim().isEmpty || lat == null || lng == null) {
       showSnack(context, context.tr('Name and location are needed.'));
       return;

@@ -4,14 +4,50 @@ import '../../core/dates.dart';
 import '../../core/ids.dart';
 import '../../core/recurrence.dart';
 import '../../database/app_database.dart';
+import '../reminders/reminder_repository.dart';
 
 enum TaskFilter { today, upcoming, overdue, all, completed, archived }
 
 enum TaskSort { due, priority, created }
 
 class TaskRepository {
-  TaskRepository(this.db);
+  TaskRepository(this.db, {this.onRemindersChanged});
   final AppDatabase db;
+
+  /// Called after a task's reminder was made, moved or removed, so the phone's
+  /// notifications can be planned again.
+  final Future<void> Function()? onRemindersChanged;
+  late final _reminders = ReminderRepository(db);
+
+  Future<ReminderRow?> reminderFor(String taskId) => (db.select(db.reminders)
+        ..where((r) => r.linkedEntity.equals('task') & r.linkedId.equals(taskId) & r.deletedAt.isNull())
+        ..limit(1))
+      .getSingleOrNull();
+
+  /// Turns the notification for [taskId] on or off to match its due time.
+  /// A task due "today" without a time is reminded at 9 in the morning.
+  Future<void> setReminder(String taskId, bool on) async {
+    final t = await (db.select(db.tasks)..where((x) => x.id.equals(taskId))).getSingleOrNull();
+    final old = await reminderFor(taskId);
+    final due = t?.dueAt;
+    final at = due == null ? null : (due.hour == 0 && due.minute == 0 ? DateTime(due.year, due.month, due.day, 9) : due);
+    if (t == null || !on || at == null || !at.isAfter(DateTime.now())) {
+      if (old != null) await _reminders.softDelete(old.id);
+    } else if (old != null) {
+      await _reminders.update(old.copyWith(title: t.title, startAt: at, status: 'active'));
+    } else {
+      await _reminders.create(title: t.title, startAt: at, kind: 'task', linkedEntity: 'task', linkedId: t.id);
+    }
+    if (old != null || on) await onRemindersChanged?.call();
+  }
+
+  Future<void> _reminderStatus(String taskId, String status) async {
+    final r = await reminderFor(taskId);
+    if (r == null) return;
+    if (status == 'active' && !r.startAt.isAfter(DateTime.now())) return;
+    status == 'active' ? await _reminders.update(r.copyWith(status: status)) : await _reminders.setStatus(r.id, status);
+    await onRemindersChanged?.call();
+  }
 
   Future<String> add({
     required String title,
@@ -39,6 +75,16 @@ class TaskRepository {
   /// Completing a recurring task creates the next instance (same title, next
   /// due date) inside one transaction so nothing is lost or duplicated.
   Future<String?> complete(String id, {DateTime? at}) async {
+    final reminded = await reminderFor(id) != null;
+    final next = await _complete(id, at: at);
+    if (reminded) {
+      await _reminderStatus(id, 'completed');
+      if (next != null) await setReminder(next, true);
+    }
+    return next;
+  }
+
+  Future<String?> _complete(String id, {DateTime? at}) {
     return db.transaction(() async {
       final t = await (db.select(db.tasks)..where((x) => x.id.equals(id))).getSingle();
       if (t.status == 'done') return null;
@@ -58,17 +104,26 @@ class TaskRepository {
     });
   }
 
-  Future<void> reopen(String id) => (db.update(db.tasks)..where((x) => x.id.equals(id)))
-      .write(TasksCompanion(status: const Value('open'), completedAt: const Value(null), updatedAt: Value(DateTime.now())));
+  Future<void> reopen(String id) async {
+    await (db.update(db.tasks)..where((x) => x.id.equals(id)))
+        .write(TasksCompanion(status: const Value('open'), completedAt: const Value(null), updatedAt: Value(DateTime.now())));
+    await _reminderStatus(id, 'active');
+  }
 
-  Future<void> archive(String id, [bool archived = true]) =>
-      (db.update(db.tasks)..where((x) => x.id.equals(id))).write(TasksCompanion(isArchived: Value(archived)));
+  Future<void> archive(String id, [bool archived = true]) async {
+    await (db.update(db.tasks)..where((x) => x.id.equals(id))).write(TasksCompanion(isArchived: Value(archived)));
+    await _reminderStatus(id, archived ? 'paused' : 'active');
+  }
 
-  Future<void> softDelete(String id) =>
-      (db.update(db.tasks)..where((x) => x.id.equals(id))).write(TasksCompanion(deletedAt: Value(DateTime.now())));
+  Future<void> softDelete(String id) async {
+    await (db.update(db.tasks)..where((x) => x.id.equals(id))).write(TasksCompanion(deletedAt: Value(DateTime.now())));
+    await _reminderStatus(id, 'paused');
+  }
 
-  Future<void> restore(String id) =>
-      (db.update(db.tasks)..where((x) => x.id.equals(id))).write(const TasksCompanion(deletedAt: Value(null)));
+  Future<void> restore(String id) async {
+    await (db.update(db.tasks)..where((x) => x.id.equals(id))).write(const TasksCompanion(deletedAt: Value(null)));
+    await _reminderStatus(id, 'active');
+  }
 
   Stream<List<TaskRow>> watch({TaskFilter filter = TaskFilter.all, TaskSort sort = TaskSort.due, String? query, String? categoryId, DateTime? now}) {
     final n = now ?? DateTime.now();

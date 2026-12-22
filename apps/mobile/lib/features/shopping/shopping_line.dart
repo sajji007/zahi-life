@@ -1,3 +1,5 @@
+import '../../core/digits.dart';
+
 /// Reads one typed or spoken shopping line: "2 kg sugar", "cheeni 2 kilo",
 /// "aadha kilo gosht", "۲ کلو چینی", "12 eggs". Pure logic, no database.
 class ShoppingLine {
@@ -39,22 +41,6 @@ const _words = <String, double>{
 /// "Pao" is a quarter of a kilo.
 const _quarterKilo = {'pao', 'paao', 'paav', 'پاؤ', 'पाव'};
 
-String _latinDigits(String s) {
-  final b = StringBuffer();
-  for (final r in s.runes) {
-    if (r >= 0x0660 && r <= 0x0669) {
-      b.write(r - 0x0660);
-    } else if (r >= 0x06F0 && r <= 0x06F9) {
-      b.write(r - 0x06F0);
-    } else if (r >= 0x0966 && r <= 0x096F) {
-      b.write(r - 0x0966);
-    } else {
-      b.writeCharCode(r);
-    }
-  }
-  return b.toString();
-}
-
 double? _number(String t) {
   final frac = RegExp(r'^(\d+)/(\d+)$').firstMatch(t);
   if (frac != null) {
@@ -92,7 +78,7 @@ double? _number(String t) {
 }
 
 ShoppingLine parseShoppingLine(String input) {
-  final text = _latinDigits(input).trim().replaceAll(RegExp(r'\s+'), ' ');
+  final text = latinDigits(input).trim().replaceAll(RegExp(r'\s+'), ' ');
   if (text.isEmpty) return const ShoppingLine('');
   final t = text.split(' ');
   // Amount first: "2 kg sugar". A number word without a unit ("do ande") is

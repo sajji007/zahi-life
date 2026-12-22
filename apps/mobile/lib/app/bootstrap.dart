@@ -13,6 +13,8 @@ import '../features/wellness/step_sync.dart';
 import '../services/notification_service.dart';
 import 'providers.dart';
 import 'router.dart';
+import '../features/assistant/listen_request.dart';
+import '../features/daily/day_messages.dart';
 
 final reminderActionHandlerProvider = Provider((ref) => ReminderActionHandler(
       db: ref.watch(databaseProvider),
@@ -68,12 +70,14 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
     if (state == AppLifecycleState.resumed) _housekeeping();
     if (state == AppLifecycleState.paused && ref.read(settingsProvider).onboarded) {
       ref.read(homeWidgetRefreshProvider)();
+      ref.read(dayMessagesSyncProvider)();
     }
   }
 
   void _openWidgetLink(Uri? uri) {
     final route = routeForWidgetUri(uri);
     if (route == null || !ref.read(settingsProvider).onboarded) return;
+    if (route.startsWith('/assistant?listen=1')) ref.read(listenRequestProvider.notifier).ask();
     ref.read(routerProvider).go(route);
   }
 
@@ -124,6 +128,7 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks> with Widg
       await ref.read(reminderSchedulerProvider).sync();
       await ref.read(remoteConfigRefreshProvider)();
       await ref.read(prayerAlertSyncProvider)();
+      await ref.read(dayMessagesSyncProvider)();
       await ref.read(stepSyncProvider)();
       await ref.read(homeWidgetRefreshProvider)();
       await ref.read(geofenceServiceProvider).importEvents();

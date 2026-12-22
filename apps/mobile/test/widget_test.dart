@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Planner'), findsOneWidget);
     expect(find.text('Assistant'), findsOneWidget);
     expect(find.textContaining('Sajjad'), findsOneWidget);
-    expect(find.text("Today's tasks"), findsOneWidget);
+    expect(find.text('My day'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

@@ -604,7 +604,10 @@ class DebtsScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     final minor = Money.parse(ctrl.text, d.currency);
-    if (minor == null || minor <= 0) return;
+    if (minor == null || minor <= 0) {
+      if (context.mounted) showSnack(context, context.tr('Enter an amount greater than zero.'));
+      return;
+    }
     try {
       await ref.read(financeRepoProvider).addInstallment(d.id, minor);
     } catch (e) {
@@ -757,7 +760,10 @@ class GoalsScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     final minor = Money.parse(amount.text, ref.read(settingsProvider).currency);
-    if (minor == null || minor <= 0) return;
+    if (minor == null || minor <= 0) {
+      if (context.mounted) showSnack(context, context.tr('Enter an amount greater than zero.'));
+      return;
+    }
     await ref.read(financeRepoProvider).contributeToGoal(g.id, minor);
   }
 }
@@ -961,7 +967,10 @@ class SubscriptionsScreen extends ConsumerWidget {
     if (ok != true) return;
     final cur = ref.read(settingsProvider).currency;
     final minor = Money.parse(amount.text, cur);
-    if (name.text.trim().isEmpty || minor == null || minor <= 0) return;
+    if (name.text.trim().isEmpty || minor == null || minor <= 0) {
+      if (context.mounted) showSnack(context, context.tr('Enter a name and an amount.'));
+      return;
+    }
     await ref.read(financeRepoProvider).addSubscription(name.text.trim(), minor, cur, cycle, null);
   }
 }

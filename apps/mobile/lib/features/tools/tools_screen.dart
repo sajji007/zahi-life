@@ -10,6 +10,7 @@ import '../../shared/depth.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import 'tools_logic.dart';
+import '../../core/digits.dart';
 
 class _Tool {
   const _Tool(this.title, this.icon, this.builder);
@@ -55,7 +56,7 @@ class ToolsScreen extends StatelessWidget {
       );
 }
 
-double? _num(TextEditingController c) => double.tryParse(c.text.replaceAll(',', '').trim());
+double? _num(TextEditingController c) => double.tryParse(latinDigits(c.text).replaceAll(',', '').trim());
 
 String _fixed(num v, [int digits = 2]) {
   final s = v.toStringAsFixed(digits);
@@ -288,7 +289,7 @@ class _EmiToolState extends ConsumerState<EmiTool> {
   @override
   Widget build(BuildContext context) {
     final fmt = ref.watch(fmtProvider);
-    final p = _num(_p), r = _num(_r), m = int.tryParse(_m.text.trim());
+    final p = _num(_p), r = _num(_r), m = readInt(_m.text);
     List<(String, String)> lines = const [];
     if (p != null && p > 0 && r != null && r >= 0 && m != null && m > 0 && m <= 600) {
       final e = Calc.emi(p, r, m);

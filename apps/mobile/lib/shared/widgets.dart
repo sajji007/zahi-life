@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +8,65 @@ import '../localization/l10n.dart';
 import 'depth.dart';
 export 'depth.dart' show ZAppBar, Appear;
 
+OverlayEntry? _notice;
+Timer? _noticeTimer;
+
+void _hideNotice() {
+  _noticeTimer?.cancel();
+  _noticeTimer = null;
+  _notice?.remove();
+  _notice = null;
+}
+
+/// A message at the top of the screen, above forms, dialogs and the keyboard.
+void _showNotice(BuildContext context, String message) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  _hideNotice();
+  final dir = Directionality.of(context);
+  final entry = OverlayEntry(
+    builder: (c) => Positioned(
+      left: 12,
+      right: 12,
+      top: MediaQuery.paddingOf(c).top + 8,
+      child: Directionality(
+        textDirection: dir,
+        child: Semantics(
+          liveRegion: true,
+          child: Material(
+            color: const Color(0xFF1E293B),
+            elevation: 10,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              onTap: _hideNotice,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(children: [
+                  const Icon(Icons.info_outline, color: Brand.amber),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(message, style: const TextStyle(color: Brand.white, fontSize: 15, fontWeight: FontWeight.w600))),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  _notice = entry;
+  overlay.insert(entry);
+  _noticeTimer = Timer(const Duration(seconds: 4), _hideNotice);
+}
+
+/// Shows a short message. While a form or dialog is open the message goes on
+/// top of it: a normal bar at the bottom would be hidden behind the form.
 void showSnack(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
+  if (!context.mounted) return;
+  final route = ModalRoute.of(context);
+  if (route is PopupRoute && route.isCurrent) {
+    _showNotice(context, message);
+    return;
+  }
   final m = ScaffoldMessenger.maybeOf(context);
   if (m == null) return;
   m.hideCurrentSnackBar();

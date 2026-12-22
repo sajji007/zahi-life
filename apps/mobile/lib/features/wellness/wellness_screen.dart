@@ -11,6 +11,7 @@ import '../../localization/l10n.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import 'step_sync.dart';
+import '../../core/digits.dart';
 
 const healthDisclaimer =
     'For personal tracking only. Zahi Life does not diagnose, treat or give medical advice. Talk to a doctor about your readings.';
@@ -102,7 +103,7 @@ class _TodayTabState extends ConsumerState<_TodayTab> {
               ActionChip(
                 label: Text(c.tr('Daily goal')),
                 onPressed: () async {
-                  final v = int.tryParse(await _askNumber(c, c.tr('Daily water goal'), suffix: 'ml', initial: '${s.waterGoalMl}') ?? '');
+                  final v = readInt(await _askNumber(c, c.tr('Daily water goal'), suffix: 'ml', initial: '${s.waterGoalMl}') ?? '');
                   if (v != null && v > 0 && v <= 10000) await ref.read(settingsProvider.notifier).update((x) => x.copyWith(waterGoalMl: v));
                 },
               ),
@@ -126,7 +127,7 @@ class _TodayTabState extends ConsumerState<_TodayTab> {
               Wrap(spacing: 8, children: [
                 TextButton(
                   onPressed: () async {
-                    final v = int.tryParse(await _askNumber(c, c.tr('Steps today'), initial: steps == 0 ? null : '$steps') ?? '');
+                    final v = readInt(await _askNumber(c, c.tr('Steps today'), initial: steps == 0 ? null : '$steps') ?? '');
                     if (v != null && v >= 0) await repo.setSteps(DateTime.now(), v);
                   },
                   child: Text(c.tr('Enter steps')),
@@ -210,8 +211,11 @@ class _BodyTab extends ConsumerWidget {
           tooltip: context.tr('Add weight'),
           icon: const Icon(Icons.add),
           onPressed: () async {
-            final v = double.tryParse((await _askNumber(context, context.tr('Weight'), suffix: 'kg') ?? '').replaceAll(',', '.'));
-            if (v == null) return;
+            final v = readDouble(await _askNumber(context, context.tr('Weight'), suffix: 'kg') ?? '');
+            if (v == null) {
+              if (context.mounted) showSnack(context, context.tr('Please check the numbers.'));
+              return;
+            }
             try {
               await repo.addWeight(v);
             } catch (e) {
@@ -330,10 +334,10 @@ class _ReadingFormState extends ConsumerState<_ReadingForm> {
             final repo = ref.read(wellnessRepoProvider);
             try {
               if (bp) {
-                await repo.addBloodPressure(int.parse(_a.text.trim()), int.parse(_b.text.trim()),
-                    pulse: int.tryParse(_c.text.trim()), at: _at);
+                await repo.addBloodPressure(int.parse(latinDigits(_a.text).trim()), int.parse(latinDigits(_b.text).trim()),
+                    pulse: readInt(_c.text), at: _at);
               } else {
-                await repo.addGlucose(double.parse(_a.text.trim().replaceAll(',', '.')), context: _ctx, at: _at);
+                await repo.addGlucose(double.parse(latinDigits(_a.text).trim().replaceAll(',', '.')), context: _ctx, at: _at);
               }
               if (context.mounted) Navigator.pop(context);
             } catch (_) {

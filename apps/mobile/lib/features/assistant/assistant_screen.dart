@@ -14,6 +14,8 @@ import 'voice_language.dart';
 import 'command_executor.dart';
 import 'engine/intent.dart';
 import 'ai/ai_providers.dart';
+import '../../core/digits.dart';
+import 'listen_request.dart';
 
 const intentLabels = {
   Intent.addExpense: 'Add expense',
@@ -65,8 +67,7 @@ class _Exchange {
 }
 
 class AssistantScreen extends ConsumerStatefulWidget {
-  const AssistantScreen({super.key, this.autoListen = false});
-  final bool autoListen;
+  const AssistantScreen({super.key});
   @override
   ConsumerState<AssistantScreen> createState() => _AssistantScreenState();
 }
@@ -82,7 +83,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   void initState() {
     super.initState();
     _speech = ref.read(speechServiceProvider);
-    if (widget.autoListen) WidgetsBinding.instance.addPostFrameCallback((_) => _listen());
+    if (ref.read(listenRequestProvider) > 0) WidgetsBinding.instance.addPostFrameCallback((_) => _listen());
   }
 
   @override
@@ -92,18 +93,48 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     super.dispose();
   }
 
+  int _session = 0;
+
+  /// Ends listening once, however the phone reports it: with what was heard,
+  /// or with a plain reason. The screen never stays stuck on "Listening…".
+  void _finish(int session, String heard, SpeechProblem? problem) {
+    if (!mounted || session != _session || !_listening) return;
+    setState(() => _listening = false);
+    if (heard.trim().isNotEmpty) {
+      _handle(heard);
+      return;
+    }
+    showSnack(
+      context,
+      switch (problem) {
+        SpeechProblem.noInternet => context.tr('Voice needs internet on this phone. You can type the command instead.'),
+        SpeechProblem.noPermission => context.tr('Allow the microphone for Zahi Life in the phone settings.'),
+        SpeechProblem.languageMissing => context.tr('This phone does not have this voice language. Choose English or type the command.'),
+        _ => context.tr('I did not hear anything. Tap the mic and speak again.'),
+      },
+      actionLabel: problem == SpeechProblem.noPermission ? context.tr('Open') : null,
+      onAction: () => ref.read(systemServiceProvider).openAppSettings(),
+    );
+  }
+
   Future<void> _listen() async {
     final speech = _speech;
     if (_listening) {
-      await speech.stop();
-      if (mounted) setState(() => _listening = false);
+      final session = _session;
+      try {
+        await speech.stop();
+      } catch (_) {}
+      // The last words normally arrive by themselves; if not, use what is on screen.
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      _finish(session, _partial, null);
       return;
     }
+    final session = ++_session;
     try {
       final choice = await ref.read(voiceLanguageProvider.future);
       if (!mounted) return;
       final locale = await speech.localeFor(resolveVoiceLanguage(choice, ref.read(settingsProvider).language));
-      if (!mounted) return;
+      if (!mounted || session != _session) return;
       setState(() {
         _listening = true;
         _partial = '';
@@ -111,13 +142,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       await speech.listen(
         localeId: locale,
         onText: (t, isFinal) {
-          if (!mounted) return;
+          if (!mounted || session != _session || !_listening) return;
           setState(() => _partial = t);
-          if (isFinal) {
-            setState(() => _listening = false);
-            if (t.trim().isNotEmpty) _handle(t);
-          }
+          if (isFinal) _finish(session, t, null);
         },
+        onEnd: (problem) => _finish(session, _partial, problem),
       );
     } catch (_) {
       if (!mounted) return;
@@ -201,6 +230,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final large = ref.watch(settingsProvider).effectiveLargeIcons;
+    // The mic buttons on other screens ask here, every time they are pressed.
+    ref.listen(listenRequestProvider, (_, _) {
+      if (!_listening) _listen();
+    });
     return Scaffold(
       appBar: ZAppBar(title: Text(context.tr('Assistant'))),
       body: Column(children: [
@@ -361,7 +394,7 @@ class _CommandPreviewState extends ConsumerState<CommandPreview> {
     d.title = _title.text;
     d.person = _person.text;
     d.items = _items.text.split(RegExp(r'[,\n]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    d.quantity = double.tryParse(_qty.text.replaceAll(',', '.'));
+    d.quantity = readDouble(_qty.text);
   }
 
   @override

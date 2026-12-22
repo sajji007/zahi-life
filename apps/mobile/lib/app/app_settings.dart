@@ -8,7 +8,7 @@ import 'modules.dart';
 
 /// Dashboard cards that can be hidden or reordered.
 const dashboardCards = <String>[
-  'tasks', 'reminders', 'money', 'bills', 'shopping', 'wellness', 'habits', 'quick_actions',
+  'reminders', 'money', 'bills', 'shopping', 'wellness', 'habits',
 ];
 
 @immutable

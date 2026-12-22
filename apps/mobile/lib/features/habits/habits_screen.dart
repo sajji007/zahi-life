@@ -10,6 +10,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../wellness/wellness_screen.dart' show syncRemindersFromRef;
 import 'habits_repository.dart';
+import '../../core/digits.dart';
 
 final habitsRepoProvider = Provider((ref) => HabitsRepository(ref.watch(databaseProvider)));
 
@@ -198,7 +199,7 @@ class HabitTile extends ConsumerWidget {
             ],
           ),
         );
-        final n = int.tryParse(v ?? '');
+        final n = readInt(v ?? '');
         if (n != null && n >= 0 && n <= 999) await repo.setCount(h.id, DateTime.now(), n);
       case 'archive':
         await repo.setArchived(h.id, !h.isArchived);

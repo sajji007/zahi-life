@@ -29,6 +29,7 @@
     { "key": "duas", "default": true, "label": "Duas from the Quran", "group": "religious" },
     { "key": "shopLinks", "default": true, "label": "Find shopping items in online shops", "group": "core" },
     { "key": "weekReview", "default": true, "label": "Week in review", "group": "core" },
+    { "key": "daily", "default": true, "label": "Daily household, morning and evening messages", "group": "core" },
     { "key": "cloudSync", "default": false, "label": "Cloud sync", "group": "cloud" },
     { "key": "familySync", "default": false, "label": "Family sharing", "group": "cloud" },
     { "key": "externalAI", "default": false, "label": "Online help for voice commands (AI proxy)", "group": "cloud" },

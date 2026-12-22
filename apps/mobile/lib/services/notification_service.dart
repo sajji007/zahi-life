@@ -103,9 +103,18 @@ class NotificationService implements NotificationGateway {
     return (d?.didNotificationLaunchApp ?? false) ? d?.notificationResponse?.payload : null;
   }
 
-  /// Asked only when the user first creates a reminder.
+  /// Asked when the user first needs a notification. Never throws: a refused
+  /// or repeated question must not stop a form from saving.
   Future<bool> requestPermission() async {
-    if (!_supported) return false;
+    if (!_supported || !_ready) return false;
+    try {
+      return await _ask();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _ask() async {
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) return await android.requestNotificationsPermission() ?? false;
     final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
@@ -148,7 +157,7 @@ class NotificationService implements NotificationGateway {
             AndroidNotificationAction('snooze', 'Snooze 10 min', cancelNotification: true),
             AndroidNotificationAction('open', 'Open', showsUserInterface: true, cancelNotification: true),
           ],
-        'prayer' => const [],
+        'prayer' || 'day' => const [],
         _ => const [
             AndroidNotificationAction('done', 'Done', cancelNotification: true),
             AndroidNotificationAction('snooze', 'Snooze 10 min', cancelNotification: true),
@@ -162,6 +171,7 @@ class NotificationService implements NotificationGateway {
     final channel = switch (n.kind) {
       'medication' => NotificationChannels.medicine,
       'prayer' => NotificationChannels.prayer,
+      'day' => NotificationChannels.general,
       _ => NotificationChannels.reminders,
     };
     final details = NotificationDetails(

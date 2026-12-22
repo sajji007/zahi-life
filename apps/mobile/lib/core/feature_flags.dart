@@ -38,6 +38,7 @@ class FeatureFlags {
     'duas': true,
     'shopLinks': true,
     'weekReview': true,
+    'daily': true,
     'cloudSync': false,
     'familySync': false,
     'externalAI': false,
@@ -84,6 +85,7 @@ class FeatureFlags {
   bool get prayerLog => _m['prayerLog']!;
   bool get duas => _m['duas']!;
   bool get shopLinks => _m['shopLinks']!;
+  bool get daily => _m['daily']!;
   bool get weekReview => _m['weekReview']!;
   bool get cloudSync => _m['cloudSync']!;
   bool get familySync => _m['familySync']!;

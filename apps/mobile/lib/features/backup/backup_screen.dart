@@ -27,6 +27,8 @@ import '../security/lock_screen.dart';
 import '../settings/settings_screens.dart' show appVersion;
 import 'backup_service.dart';
 import 'drive_backup.dart';
+import '../daily/daily_book.dart';
+import '../daily/day_messages.dart';
 
 final backupServiceProvider = Provider((ref) => BackupService(
       ref.watch(databaseProvider),
@@ -601,6 +603,8 @@ void _forgetLoadedData(WidgetRef ref) {
   ref.invalidate(prayerLogProvider);
   ref.invalidate(quranProgressProvider);
   ref.invalidate(shopLinksProvider);
+  ref.invalidate(dailyBookProvider);
+  ref.invalidate(dayMessagesProvider);
   ref.invalidate(voiceLanguageProvider);
   ref.invalidate(flagsProvider);
   ref.invalidate(announcementsProvider);

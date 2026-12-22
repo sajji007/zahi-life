@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import 'digits.dart';
+
 /// Money is stored as integer minor units (e.g. paisa) to avoid rounding bugs.
 class Money {
   const Money._();
@@ -14,7 +16,7 @@ class Money {
   /// Parses user input like "1,500" or "1500.50". Returns null when invalid or
   /// not positive.
   static int? parse(String input, String currency) {
-    final cleaned = input.replaceAll(RegExp(r'[,\s]'), '');
+    final cleaned = latinDigits(input).replaceAll(RegExp(r'[,\s]'), '');
     final v = double.tryParse(cleaned);
     if (v == null || v <= 0 || v.isNaN || v.isInfinite) return null;
     return toMinor(v, currency);

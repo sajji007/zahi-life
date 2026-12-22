@@ -265,6 +265,27 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   late RecurrenceRule _rule = RecurrenceRule.decode(widget.existing?.recurrence);
   late String? _category = widget.existing?.categoryId;
   final _subtask = TextEditingController();
+  bool _remind = true;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.existing case final t?) {
+      _remind = false;
+      ref.read(taskRepoProvider).reminderFor(t.id).then((r) {
+        if (mounted) setState(() => _remind = r != null && r.status == 'active');
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _notes.dispose();
+    _subtask.dispose();
+    super.dispose();
+  }
 
   Future<void> _save() async {
     if (_title.text.trim().isEmpty) {
@@ -276,9 +297,11 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       return;
     }
     final repo = ref.read(taskRepoProvider);
+    setState(() => _busy = true);
     try {
+      var id = widget.existing?.id;
       if (widget.existing == null) {
-        await repo.add(
+        id = await repo.add(
             title: _title.text, notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(), dueAt: _due, priority: _priority, recurrence: _rule, categoryId: _category);
       } else {
         await repo.update(widget.existing!.copyWith(
@@ -290,9 +313,14 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           categoryId: Value(_category),
         ));
       }
+      if (_remind && _due != null) await ref.read(notificationServiceProvider).requestPermission();
+      await repo.setReminder(id!, _remind);
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) showError(context, e);
+      if (mounted) {
+        setState(() => _busy = false);
+        showError(context, e);
+      }
     }
   }
 
@@ -332,6 +360,14 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
               child: Text(context.tr('Set'))),
         ]),
       ),
+      if (_due != null)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.notifications_active_outlined),
+          value: _remind,
+          onChanged: (v) => setState(() => _remind = v),
+          title: Text(context.tr('Remind me at this time')),
+        ),
       Text(context.tr('Priority'), style: Theme.of(context).textTheme.labelLarge),
       const SizedBox(height: 4),
       SegmentedButton<int>(
@@ -385,7 +421,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         ]),
       ],
       const SizedBox(height: 16),
-      FilledButton(onPressed: _save, child: Text(context.tr('Save'))),
+      FilledButton(onPressed: _busy ? null : _save, child: Text(context.tr('Save'))),
     ]);
   }
 }

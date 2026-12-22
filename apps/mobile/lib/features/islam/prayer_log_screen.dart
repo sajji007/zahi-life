@@ -13,6 +13,7 @@ import 'islam_screens.dart' show hijriFor;
 import 'islam_settings.dart';
 import 'prayer_log.dart';
 import 'prayer_times.dart';
+import '../../core/digits.dart';
 
 const _green = Color(0xFF0F766E);
 
@@ -262,7 +263,7 @@ class _Counter extends StatelessWidget {
       ),
     );
     if (v == null) return;
-    final n = v.isEmpty ? 0 : int.tryParse(v);
+    final n = v.isEmpty ? 0 : readInt(v);
     if (n != null && n >= 0) onChanged(n);
   }
 

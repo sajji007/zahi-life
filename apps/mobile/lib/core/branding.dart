@@ -33,6 +33,7 @@ class Brand {
   static const moduleColors = <String, Color>{
     'finance': emerald,
     'tasks': royalBlue,
+    'daily': sky,
     'reminders': orange,
     'shopping': pink,
     'notes': amber,

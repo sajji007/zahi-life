@@ -237,6 +237,7 @@ class CommandExecutor {
         }, route: '/more/reminders');
       case Intent.addTask:
         final id = await tasks.add(title: d.title.trim(), dueAt: d.when, recurrence: recurrenceFromKeyword(d.recurrence));
+        if (d.when != null) await tasks.setReminder(id, true);
         return ExecutionResult('Task saved', undo: () => tasks.softDelete(id), route: '/planner');
       case Intent.addNote:
         final id = await notes.save(title: '', body: d.title.trim());

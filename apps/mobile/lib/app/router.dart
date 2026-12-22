@@ -36,6 +36,8 @@ import '../features/quran/duas_screen.dart';
 import '../features/reports/week_review_screen.dart';
 import '../localization/l10n.dart';
 import 'providers.dart';
+import '../features/assistant/listen_request.dart';
+import '../features/daily/daily_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -75,7 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [r('/home', (_) => const DashboardScreen())]),
           StatefulShellBranch(routes: [r('/planner', (_) => const PlannerScreen())]),
-          StatefulShellBranch(routes: [r('/assistant', (s) => AssistantScreen(autoListen: s.uri.queryParameters['listen'] == '1'))]),
+          StatefulShellBranch(routes: [r('/assistant', (_) => const AssistantScreen())]),
           StatefulShellBranch(routes: [r('/reports', (_) => const ReportsScreen(), routes: [r('week', (_) => const WeekReviewScreen())])]),
           StatefulShellBranch(routes: [
             r('/more', (_) => const MoreScreen(), routes: [
@@ -100,6 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               r('health', (_) => const HealthScreen(), routes: [r('records', (_) => const MedicalRecordsScreen())]),
               r('account', (_) => const AccountScreen()),
               r('family', (_) => const FamilyScreen()),
+              r('daily', (_) => const DailyScreen()),
               r('islam', (_) => const IslamScreen(), routes: [
                 r('qibla', (_) => const QiblaScreen()),
                 r('tasbeeh', (_) => const TasbeehScreen()),
@@ -156,7 +159,7 @@ class AppShell extends ConsumerWidget {
               heroTag: 'voice',
               tooltip: context.tr('Voice command'),
               shape: const CircleBorder(),
-              onPressed: () => context.go('/assistant?listen=1'),
+              onPressed: () => openMic(context, ref),
               child: Icon(Icons.mic, size: large ? 34 : 26),
             ),
       // Five labels share the width, so very large text is limited here only.

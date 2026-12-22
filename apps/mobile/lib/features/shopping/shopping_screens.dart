@@ -16,6 +16,7 @@ import 'shopping_categories.dart';
 import 'shop_sheet.dart';
 import 'shopping_line.dart';
 import 'shopping_repository.dart';
+import '../../core/digits.dart';
 
 class ShoppingListsScreen extends ConsumerWidget {
   const ShoppingListsScreen({super.key});
@@ -415,7 +416,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
       ),
     );
     if (ok != true) return;
-    final q = double.tryParse(qty.text.trim());
+    final q = readDouble(qty.text);
     if (name.text.trim().isEmpty || q == null || q <= 0) {
       if (mounted) showSnack(context, context.tr('Please check the values you entered.'));
       return;

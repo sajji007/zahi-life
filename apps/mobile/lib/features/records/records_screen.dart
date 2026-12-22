@@ -9,6 +9,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../wellness/wellness_screen.dart' show syncRemindersFromRef;
 import 'records_repository.dart';
+import '../../core/digits.dart';
 
 final recordsRepoProvider = Provider((ref) => RecordsRepository(ref.watch(databaseProvider), ref.watch(reminderRepoProvider)));
 
@@ -383,10 +384,10 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     makeModel: _nz(_model),
                     plateNo: _nz(_plate),
                     fuelType: _fuel,
-                    odometerKm: int.tryParse(_odo.text.trim()),
+                    odometerKm: readInt(_odo.text),
                     insuranceExpiry: _ins,
                     registrationExpiry: _reg,
-                    oilChangeDueKm: int.tryParse(_oilKm.text.trim()),
+                    oilChangeDueKm: readInt(_oilKm.text),
                     oilChangeDueAt: _oilAt,
                   )),
           child: Text(context.tr('Save')),
@@ -462,8 +463,8 @@ class _VehicleLogFormState extends ConsumerState<VehicleLogForm> {
                   vehicleId: widget.vehicle.id,
                   kind: _kind,
                   occurredAt: _at,
-                  odometerKm: int.tryParse(_odo.text.trim()),
-                  liters: _kind == 'fuel' ? double.tryParse(_liters.text.trim()) : null,
+                  odometerKm: readInt(_odo.text),
+                  liters: _kind == 'fuel' ? readDouble(_liters.text) : null,
                   costMinor: cost,
                   transactionId: txn,
                   note: _note.text,
@@ -573,7 +574,7 @@ class _HomeItemFormState extends ConsumerState<HomeItemForm> {
                     name: _name.text,
                     kind: _kind,
                     location: _loc.text,
-                    quantity: double.tryParse(_qty.text.trim()) ?? 1,
+                    quantity: readDouble(_qty.text) ?? 1,
                     purchaseDate: _bought,
                     expiryDate: _expiry,
                     nextMaintenanceAt: _maint,

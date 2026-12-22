@@ -5,6 +5,7 @@ import '../finance/finance_repository.dart';
 import '../wellness/wellness_repository.dart';
 import 'reminder_planner.dart';
 import 'reminder_repository.dart';
+import '../tasks/task_repository.dart';
 
 /// Applies a button pressed on a reminder notification (Done, Snooze, Taken,
 /// Paid, Skip). Safe to run twice for the same press: the occurrence key is
@@ -35,6 +36,11 @@ class ReminderActionHandler {
         await reminders.snooze(reminderId, occurrence, now: now);
       case 'done':
         await reminders.recordOccurrence(reminderId, occurrence, 'done', at: now);
+        // "Done" on a task's notification finishes the task itself.
+        if (r.linkedEntity == 'task' && r.linkedId != null) {
+          final t = await (db.select(db.tasks)..where((x) => x.id.equals(r.linkedId!))).getSingleOrNull();
+          if (t != null && t.deletedAt == null) await TaskRepository(db).complete(t.id, at: now);
+        }
       case 'skip':
         await reminders.recordOccurrence(reminderId, occurrence, 'skipped', at: now);
         await _logMedication(r, occurrence, 'skipped');

@@ -12,7 +12,9 @@ import 'package:zahi_life/app/app_settings.dart';
 import 'package:zahi_life/app/modules.dart';
 import 'package:zahi_life/app/providers.dart';
 import 'package:zahi_life/app/router.dart';
+import 'package:zahi_life/core/dates.dart';
 import 'package:zahi_life/database/app_database.dart';
+import 'package:zahi_life/features/daily/daily_book.dart';
 import 'package:zahi_life/features/habits/habits_repository.dart';
 import 'package:zahi_life/features/health/health_book.dart';
 import 'package:zahi_life/features/health/medical_records.dart';
@@ -29,7 +31,7 @@ const routes = <String>[
   '/home', '/planner', '/assistant', '/reports', '/reports/week', '/more', //
   '/more/finance', '/more/finance/transactions', '/more/finance/budgets', '/more/finance/debts', '/more/finance/goals',
   '/more/finance/bills', '/more/finance/subscriptions', '/more/finance/accounts', '/more/finance/sms', '/more/finance/import',
-  '/more/reminders', '/more/shopping', '/more/notes', '/more/places', '/more/wellness', '/more/health', '/more/health/records',
+  '/more/daily', '/more/reminders', '/more/shopping', '/more/notes', '/more/places', '/more/wellness', '/more/health', '/more/health/records',
   '/more/islam', '/more/islam/log', '/more/islam/duas', '/more/islam/tasbeeh', '/more/habits', '/more/tools', '/more/records',
   '/more/documents', '/more/settings', '/more/settings/appearance', '/more/settings/modules', '/more/settings/backup', '/more/settings/about',
 ];
@@ -90,6 +92,20 @@ Future<void> _seed(ProviderContainer c, AppDatabase db) async {
   await shopping.addItem(list, 'cheeni', quantity: 2, unit: 'kg', estimatedMinor: 32000);
   await shopping.addItem(list, 'doodh', quantity: 1, unit: 'L');
   await c.read(notesRepoProvider).save(title: 'Ghar ka kaam', body: 'Paint and curtains');
+
+  final daily = c.read(dailyBookProvider.notifier);
+  await daily.saveSupply(const Supply(id: 's1', name: 'Doodh', unit: 'L', qty: 2, rateMinor: 22000));
+  await daily.saveSupply(const Supply(id: 's2', name: 'Pani', unit: 'bottle', qty: 1, rateMinor: 8000));
+  for (var i = 1; i < 12; i++) {
+    await daily.markSupply('s1', ago(i), i == 4 ? 0 : 2);
+  }
+  await daily.markSupply('s2', now, 1);
+  await daily.saveWorker(const Worker(id: 'w1', name: 'Rani', role: 'Safai', salaryMinor: 1500000, joined: '2026-01-01', cutLeaves: true, freeLeaves: 2));
+  await daily.markLeave('w1', ago(3), 1);
+  await daily.saveMeter(const Meter(id: 'm1', name: 'Bijli', kind: 'electricity', limit: 200)
+      .add(MeterReading(Dates.ymd(ago(12)), 4100, bill: true))!
+      .add(MeterReading(Dates.ymd(ago(1)), 4205))!);
+  await daily.setMeal(now, 'Aloo gosht');
 
   await c.read(healthBookProvider.notifier).saveDoctor(const Doctor(id: 'd1', name: 'Dr Amna Khan', specialty: 'Heart', clinic: 'City Hospital', phone: '0300 0000000'));
   final med = c.read(medicalBookProvider.notifier);
@@ -158,6 +174,32 @@ void screenTests(String name, AppSettings settings, {Size size = const Size(360,
             final png = await img.toByteData(format: ui.ImageByteFormat.png);
             await File('$out/$file').create(recursive: true).then((f) => f.writeAsBytes(png!.buffer.asUint8List()));
           });
+        }
+      }
+      for (final (tab, open) in [(0, 'Doodh'), (1, null), (2, 'Rani · Safai'), (3, null)]) {
+        c.read(routerProvider).go('/more/daily');
+        await settle();
+        DefaultTabController.of(tester.element(find.byType(TabBarView).last)).animateTo(tab);
+        await settle();
+        Future<void> look(String n) async {
+          final e = tester.takeException();
+          if (e != null) bad.add('daily $n: ${'$e'.split('\n').take(3).join(' ')}');
+          final out = _shots;
+          if (out == null) return;
+          await tester.runAsync(() async {
+            final img = await (boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+            final png = await img.toByteData(format: ui.ImageByteFormat.png);
+            await File('$out/${name}_daily_$n.png').create(recursive: true).then((f) => f.writeAsBytes(png!.buffer.asUint8List()));
+          });
+        }
+
+        await look('$tab');
+        if (open != null) {
+          await tester.tap(find.text(open).last);
+          await settle();
+          await look('${tab}_open');
+          Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+          await settle();
         }
       }
       expect(bad, isEmpty, reason: bad.join('\n'));

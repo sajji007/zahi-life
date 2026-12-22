@@ -22,6 +22,7 @@ import '../services/notification_service.dart';
 import '../services/system_service.dart';
 import 'app_settings.dart';
 import 'modules.dart';
+import '../features/daily/day_messages.dart';
 
 /// Overridden in main() with the opened database.
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('databaseProvider not overridden'));
@@ -34,7 +35,7 @@ final notificationServiceProvider = Provider<NotificationService>((ref) => Notif
 
 final settingsRepoProvider = Provider((ref) => SettingsRepository(ref.watch(databaseProvider)));
 final financeRepoProvider = Provider((ref) => FinanceRepository(ref.watch(databaseProvider)));
-final taskRepoProvider = Provider((ref) => TaskRepository(ref.watch(databaseProvider)));
+final taskRepoProvider = Provider((ref) => TaskRepository(ref.watch(databaseProvider), onRemindersChanged: () => syncReminders(ref)));
 final notesRepoProvider = Provider((ref) => NotesRepository(ref.watch(databaseProvider)));
 final shoppingRepoProvider =
     Provider((ref) => ShoppingRepository(ref.watch(databaseProvider), ref.watch(financeRepoProvider)));
@@ -47,7 +48,7 @@ final geofenceServiceProvider = Provider((ref) => GeofenceService(ref.watch(plac
 final reminderSchedulerProvider = Provider((ref) {
   final l10n = ref.watch(l10nProvider).value;
   return ReminderScheduler(ref.watch(reminderRepoProvider), ref.watch(notificationServiceProvider),
-      reservedIds: PrayerAlerts.reservedIds,
+      reservedIds: {...PrayerAlerts.reservedIds, ...DayMessages.reservedIds},
       localizeTitle: l10n == null ? null : (t) => rt.localizeTitle(t, l10n.tr));
 });
 
@@ -93,7 +94,11 @@ final commandExecutorProvider = Provider((ref) => CommandExecutor(
       reminders: ref.watch(reminderRepoProvider),
       places: ref.watch(placesRepoProvider),
       wellness: ref.watch(wellnessRepoProvider),
-      onRemindersChanged: () => syncReminders(ref),
+      onRemindersChanged: () async {
+        // A reminder made by voice needs the permission just like a typed one.
+        await ref.read(notificationServiceProvider).requestPermission();
+        await syncReminders(ref);
+      },
       onGeofencesChanged: () async {
         await ref.read(geofenceServiceProvider).syncWithOs();
       },

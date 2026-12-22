@@ -13,7 +13,7 @@ import '../onboarding/onboarding_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../security/lock_screen.dart';
 
-const appVersion = '0.4.0';
+const appVersion = '0.5.0';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -218,14 +218,12 @@ class ModulesSettings extends ConsumerWidget {
 }
 
 const cardLabels = {
-  'tasks': "Today's tasks",
   'reminders': 'Upcoming reminders',
   'money': 'Money',
   'bills': 'Bills due this week',
   'shopping': 'Shopping',
   'wellness': 'Water today',
   'habits': 'Habits',
-  'quick_actions': 'Quick add',
 };
 
 class DashboardSettings extends ConsumerWidget {

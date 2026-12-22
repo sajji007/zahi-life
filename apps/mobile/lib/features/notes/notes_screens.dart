@@ -10,6 +10,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../security/lock_screen.dart';
 import 'notes_repository.dart';
+import '../assistant/voice_language.dart';
 
 const _moods = ['😀', '🙂', '😐', '😔', '😢', '😠'];
 
@@ -286,11 +287,13 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
     final speech = _speech;
     if (_listening) {
       await speech.stop();
-      setState(() => _listening = false);
+      if (mounted) setState(() => _listening = false);
       return;
     }
     try {
-      final locale = await speech.localeFor(ref.read(settingsProvider).language);
+      final choice = await ref.read(voiceLanguageProvider.future);
+      final locale = await speech.localeFor(resolveVoiceLanguage(choice, ref.read(settingsProvider).language));
+      if (!mounted) return;
       final before = _body.text;
       setState(() => _listening = true);
       await speech.listen(
@@ -305,6 +308,9 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
             }
             if (isFinal) _listening = false;
           });
+        },
+        onEnd: (_) {
+          if (mounted && _listening) setState(() => _listening = false);
         },
       );
     } catch (_) {

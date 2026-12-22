@@ -19,6 +19,7 @@ class Modules {
 
   static const all = <ModuleDef>[
     ModuleDef('finance', 'Money', Icons.account_balance_wallet_outlined, '/more/finance', flag: 'finance', dashboardCard: true),
+    ModuleDef('daily', 'Daily household', Icons.local_drink_outlined, '/more/daily', flag: 'daily', dashboardCard: true),
     ModuleDef('tasks', 'Tasks', Icons.check_circle_outline, '/planner', flag: 'tasks', dashboardCard: true),
     ModuleDef('reminders', 'Reminders', Icons.alarm, '/more/reminders', flag: 'reminders', dashboardCard: true),
     ModuleDef('shopping', 'Shopping', Icons.shopping_cart_outlined, '/more/shopping', flag: 'shopping', dashboardCard: true),
@@ -36,7 +37,7 @@ class Modules {
 
   /// Modules added after the first release. They start switched on for
   /// people who already use the app, since they never got to pick them.
-  static const addedLater = {'islam', 'health'};
+  static const addedLater = {'islam', 'health', 'daily'};
 
   static ModuleDef? byKey(String key) {
     for (final m in all) {
@@ -61,11 +62,11 @@ class AppMode {
 
   static const all = <AppMode>[
     AppMode('personal', 'Personal', 'Money, tasks, reminders and notes', Icons.person_outline,
-        ['finance', 'tasks', 'reminders', 'shopping', 'notes', 'wellness', 'habits', 'tools', 'reports', 'islam', 'health']),
+        ['finance', 'daily', 'tasks', 'reminders', 'shopping', 'notes', 'wellness', 'habits', 'tools', 'reports', 'islam', 'health']),
     AppMode('student', 'Student', 'Study tasks, timetable reminders and pocket money', Icons.school_outlined,
         ['tasks', 'reminders', 'notes', 'finance', 'habits', 'tools']),
     AppMode('family', 'Family', 'Household budget, shopping, bills and events', Icons.family_restroom_outlined,
-        ['finance', 'shopping', 'reminders', 'tasks', 'records', 'notes', 'reports', 'islam', 'health']),
+        ['finance', 'daily', 'shopping', 'reminders', 'tasks', 'records', 'notes', 'reports', 'islam', 'health']),
     AppMode('business', 'Business', 'Income, expenses, debts and tasks', Icons.storefront_outlined,
         ['finance', 'tasks', 'reminders', 'notes', 'documents', 'reports', 'tools']),
     AppMode('senior', 'Senior citizen', 'Large text, medicine reminders, simple screens', Icons.elderly_outlined,
