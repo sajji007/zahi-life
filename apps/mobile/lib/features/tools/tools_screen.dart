@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/branding.dart';
 import '../../localization/l10n.dart';
+import '../../shared/depth.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import 'tools_logic.dart';
@@ -42,19 +44,11 @@ class ToolsScreen extends StatelessWidget {
           childAspectRatio: 1.25,
           children: [
             for (final t in _tools)
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => t.builder())),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(t.icon, size: 32, color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(height: 8),
-                      Text(context.tr(t.title), textAlign: TextAlign.center),
-                    ]),
-                  ),
-                ),
+              Tile3D(
+                icon: t.icon,
+                label: context.tr(t.title),
+                color: Brand.accentFor('tools'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => t.builder())),
               ),
           ],
         ),

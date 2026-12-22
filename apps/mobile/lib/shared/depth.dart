@@ -149,7 +149,8 @@ class Tile3D extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: ShrinkToFit(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
               Bubble3D(icon: icon, color: color, size: large ? 58 : 46),
               const SizedBox(height: 8),
               Text(label,
@@ -157,12 +158,27 @@ class Tile3D extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
-            ]),
+              ]),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Centres [child] and makes it a little smaller when it is too tall for its
+/// box (long Urdu labels, large text), instead of cutting it off.
+class ShrinkToFit extends StatelessWidget {
+  const ShrinkToFit({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (c, box) => Center(
+          child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: box.maxWidth, child: child)),
+        ),
+      );
 }
 
 /// The app's top bar: a glossy gradient with rounded lower corners and a soft

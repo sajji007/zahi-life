@@ -700,7 +700,7 @@ class GoalsScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       LinearProgressIndicator(value: (g.savedMinor / g.targetMinor).clamp(0, 1).toDouble(), minHeight: 8),
                       if (g.targetDate != null) Text(context.tr('Target date: {date}', {'date': f.date(g.targetDate!)})),
-                      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
                         TextButton(
                             onPressed: () async {
                               if (await confirmDialog(context, title: context.tr('Delete this goal?'), danger: true, confirm: context.tr('Delete'))) {

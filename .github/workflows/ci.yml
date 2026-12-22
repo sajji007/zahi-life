@@ -40,6 +40,20 @@ jobs:
         run: flutter test
         env:
           ZL_SHOTS: ${{ github.workspace }}/shots
+      - name: TEMP show pictures
+        if: always()
+        working-directory: shots
+        run: |
+          pip install -q --break-system-packages pillow
+          python3 - <<'P'
+          import base64,io,glob,os
+          from PIL import Image
+          for f in sorted(glob.glob('ur_*.png'))+sorted(glob.glob('en_senior_*.png')):
+              im=Image.open(f).convert('RGB'); w=330 if f.startswith('ur') else 230
+              im=im.resize((w,int(im.height*w/im.width)),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=62)
+              d=base64.b64encode(b.getvalue()).decode()
+              for i in range(0,len(d),4000): print('SHOT',f,d[i:i+4000])
+          P
       - uses: actions/upload-artifact@v4
         if: always()
         with:
