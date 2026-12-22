@@ -224,7 +224,10 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: Theme.of(context).textTheme.bodySmall),
-          Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color)),
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(value, maxLines: 1, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color))),
         ]),
       );
 }

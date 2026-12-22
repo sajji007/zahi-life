@@ -24,6 +24,12 @@ If you connect Google Drive backup, the locked file is uploaded to a private app
 ## Account, cloud copy and family sharing
 These are off until Zahi Tech switches them on. If you sign in, your email is used only to send you a sign-in code. A cloud copy is your backup file, locked with your password before it leaves the phone. Family sharing items are locked with a key that is inside your family's invite code and never sent to Zahi Tech, so Zahi Tech cannot read your family list or spending. You can leave a family or delete cloud copies at any time.
 
+## Medical records, emergency card and prayer record
+These stay on your phone in the locked database, and in backups you make. Photos are kept in the locked Documents folder. Nothing is sent to Zahi Tech. The emergency card is shared only when you press Share and confirm.
+
+## Finding shopping items online
+When you press "Find online" and pick a shop, the name of that item is opened in the shop's website or app. Nothing else is sent, and the shop's own privacy rules apply there.
+
 ## Step counting
 If you turn on automatic step counting, the app reads the phone's own step sensor about every 30 minutes. The counts stay on your phone.
 

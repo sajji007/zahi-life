@@ -26,7 +26,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # Android's release checks (lint) need Java 21; the app still targets 17.
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -40,20 +41,6 @@ jobs:
         run: flutter test
         env:
           ZL_SHOTS: ${{ github.workspace }}/shots
-      - name: TEMP show pictures
-        if: always()
-        working-directory: shots
-        run: |
-          pip install -q --break-system-packages pillow
-          python3 - <<'P'
-          import base64,io,glob,os
-          from PIL import Image
-          for f in sorted(glob.glob('ur_*.png'))+sorted(glob.glob('en_senior_*.png')):
-              im=Image.open(f).convert('RGB'); w=330 if f.startswith('ur') else 230
-              im=im.resize((w,int(im.height*w/im.width)),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=62)
-              d=base64.b64encode(b.getvalue()).decode()
-              for i in range(0,len(d),4000): print('SHOT',f,d[i:i+4000])
-          P
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -81,6 +68,33 @@ jobs:
           name: zahi-life-test-apk
           path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
+      - name: Show APK size, version and signing key
+        run: |
+          ls -l build/app/outputs/flutter-apk/app-release.apk
+          bt=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $bt/aapt2 dump badging build/app/outputs/flutter-apk/app-release.apk | grep -E "^package|native-code|targetSdk"
+          $bt/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep SHA-1
+
+      # Only when started by hand: opens the release build on an Android
+      # emulator, to catch crashes that tests on a computer cannot show.
+      - name: Build the emulator copy
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk /tmp/phone.apk
+          flutter build apk --release --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk /tmp/emulator.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open the app on an emulator
+        if: github.event_name == 'workflow_dispatch'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash $GITHUB_WORKSPACE/scripts/smoke_test.sh /tmp/emulator.apk
 
   admin:
     runs-on: ubuntu-24.04
