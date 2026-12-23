@@ -7,7 +7,12 @@ PKG = 'pk.zahi.zahi_life'
 
 
 def adb(*a, binary=False):
-    r = subprocess.run(['adb', *a], capture_output=True)
+    try:
+        r = subprocess.run(['adb', *a], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        sys.exit(f'EMULATOR NOT ANSWERING: {a}')
+    if b'not found' in r.stderr and b'device' in r.stderr:
+        sys.exit('EMULATOR STOPPED')
     return r.stdout if binary else r.stdout.decode(errors='ignore')
 
 

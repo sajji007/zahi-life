@@ -14,9 +14,9 @@ sleep 25; alive first-open; shot 1_first_open
 adb shell am force-stop "$pkg"; sleep 2
 adb shell am start -W -n "$pkg/.MainActivity"
 sleep 15; alive second-open; shot 2_second_open
-python3 "$(dirname "$0")/emulator_walk.py"; walk=$?
-alive walk; shot 9_end
-echo "--- flutter messages"; adb logcat -d -s flutter:* AndroidRuntime:E | tail -40
+timeout 600 python3 "$(dirname "$0")/emulator_walk.py"; walk=$?
+if timeout 20 adb get-state > /dev/null 2>&1; then alive walk; shot 9_end; else echo "EMULATOR IS GONE"; sudo dmesg | tail -15; free -m; fi
+echo "--- flutter messages"; timeout 20 adb logcat -d -s flutter:* AndroidRuntime:E | tail -40
 pip install -q --break-system-packages pillow
 python3 - <<'P'
 import base64, glob, io

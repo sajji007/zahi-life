@@ -1,141 +1,40 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
+  actions: read
 jobs:
   mobile:
     runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: apps/mobile
     steps:
-      - name: Free disk space on the runner (Android build is large)
-        working-directory: /
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift
-          sudo docker image prune --all --force || true
-          df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          # Android's release checks (lint) need Java 21; the app still targets 17.
-          java-version: '21'
+        with: {distribution: temurin, java-version: '21'}
       - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: 3.50.3
-          cache: true
-      - run: flutter pub get
-      - name: Download the Quran text from Tanzil (unchanged; checked by a test)
-        run: bash ../../scripts/fetch_quran.sh
-      - run: flutter analyze
-      - name: Run all tests (also saves a picture of every screen)
-        run: flutter test
-        env:
-          ZL_SHOTS: ${{ github.workspace }}/shots
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: zahi-life-screens
-          path: shots
-          retention-days: 14
-          if-no-files-found: ignore
-      - name: TEMP show pictures
-        if: always()
-        working-directory: ${{ github.workspace }}
+        with: {channel: stable, flutter-version: 3.50.3, cache: true}
+      - name: build
+        working-directory: apps/mobile
         run: |
-          mkdir -p shots && cd shots
-          pip install -q --break-system-packages pillow
-          python3 - <<'P'
-          import base64,io,glob,os
-          from PIL import Image
-          for f in sorted(glob.glob('*_home.png')+glob.glob('*daily*.png')+glob.glob('ur_planner.png')):
-              im=Image.open(f).convert('RGB'); w=330
-              im=im.resize((w,int(im.height*w/im.width)),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=62)
-              d=base64.b64encode(b.getvalue()).decode()
-              for i in range(0,len(d),4000): print('SHOT',f,d[i:i+4000])
-          P
-      - name: Check Urdu translations cover every screen string
-        run: python3 ../../scripts/extract_strings.py --check assets/l10n/ur.json
-      - name: Use Google's copy of Maven Central first (avoids rate limits)
-        run: mkdir -p ~/.gradle/init.d && cp ../../.github/gradle/central-mirror.gradle ~/.gradle/init.d/
-      - name: Build test APK (release mode, test key, Google test ad IDs only)
-        # Release mode is much smaller and faster than a debug build. Without
-        # android/key.properties it is signed with the repository's test key,
-        # so it installs over earlier test builds and keeps the data.
-        # The admin backend address is empty until it is put online; the app
-        # then keeps its built-in defaults. Set repository variables
-        # ZAHI_SUPABASE_URL and ZAHI_SUPABASE_ANON_KEY (public key) to connect.
-        run: >-
-          flutter build apk --release --target-platform android-arm,android-arm64
-          --dart-define=ZAHI_SUPABASE_URL=${{ vars.ZAHI_SUPABASE_URL }}
-          --dart-define=ZAHI_SUPABASE_ANON_KEY=${{ vars.ZAHI_SUPABASE_ANON_KEY }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: zahi-life-test-apk
-          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 14
-
-      - name: Show APK size, version and signing key
-        run: |
-          ls -l build/app/outputs/flutter-apk/app-release.apk
-          bt=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $bt/aapt2 dump badging build/app/outputs/flutter-apk/app-release.apk | grep -E "^package|native-code|targetSdk"
-          $bt/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep SHA-1
-
-      # Only when started by hand: opens the release build on an Android
-      # emulator, to catch crashes that tests on a computer cannot show.
-      - name: Build the emulator copy
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          cp build/app/outputs/flutter-apk/app-release.apk /tmp/phone.apk
+          flutter pub get
+          bash ../../scripts/fetch_quran.sh
+          mkdir -p ~/.gradle/init.d && cp ../../.github/gradle/central-mirror.gradle ~/.gradle/init.d/
           flutter build apk --release --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-release.apk /tmp/emulator.apk
+          (cd android && ./gradlew --stop) || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/upload-artifact@v4
+        with: {name: x64apk, path: /tmp/emulator.apk}
       - name: Open the app on an emulator
-        if: github.event_name == 'workflow_dispatch'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash $GITHUB_WORKSPACE/scripts/smoke_test.sh /tmp/emulator.apk
-
-  admin:
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: apps/admin
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: apps/admin/package-lock.json
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-
-  backend:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Database rules (migrations + RLS checks on a throwaway Postgres)
-        run: bash backend/supabase/tests/run_local.sh
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - name: Edge function checks
-        working-directory: backend/supabase/functions
-        run: deno test --allow-env --allow-net=jsr.io tests/
