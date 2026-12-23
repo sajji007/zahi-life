@@ -27,6 +27,9 @@ These are off until Zahi Tech switches them on. If you sign in, your email is us
 ## Medical records, emergency card and prayer record
 These stay on your phone in the locked database, and in backups you make. Photos are kept in the locked Documents folder. Nothing is sent to Zahi Tech. The emergency card is shared only when you press Share and confirm.
 
+## Daily household records
+Deliveries, house staff (names, days off, salary), meter readings and meals stay on this phone and in your own backups.
+
 ## Finding shopping items online
 When you press "Find online" and pick a shop, the name of that item is opened in the shop's website or app. Nothing else is sent, and the shop's own privacy rules apply there.
 

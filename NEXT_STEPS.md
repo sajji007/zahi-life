@@ -10,7 +10,7 @@ Ordered by what unblocks the most.
 4. **AI provider** for online command help, only if wanted. It costs money per request; keys go in Supabase secrets, never in the app.
 
 ## Engineering
-1. Install the 0.4.0 test APK on a phone and run `docs/device-testing.md` end to end (nothing has been tried on a phone yet).
+1. Install the 0.5.0 test APK on a phone and run `docs/device-testing.md` end to end (nothing has been tried on a phone yet).
 1a. Ask a scholar to read the simple meanings of the 22 duas once (English and Urdu) before the Play Store release.
 2. Try a real Hysab Kytab export file with the importer and adjust the column words if needed.
 3. Live sync between a person's own phones (today a cloud copy is restored as a whole).

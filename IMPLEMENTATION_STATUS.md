@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-22. Version 0.4.0 (fourth test build, not released).
+Last updated: 2026-12-23. Version 0.5.0 (fifth test build, not released).
 
 Legend: **Built** = code exists and is wired into the app. **Tested** = automated tests ran and passed in this environment. **Device** = checked on a real Android phone (none yet).
 
@@ -61,6 +61,7 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | Duas from the Quran (22) | Built, tested | Switch `duas`. Arabic comes only from the bundled Tanzil text; the simple meanings should be read once by a scholar before release. |
 | Find shopping items online (Daraz, Google Shopping, own links) | Built, tested (logic) | Switch `shopLinks`. Links not opened on a phone yet. |
 | Week in review | Built, tested | Switch `weekReview`. |
+| My day, daily household, morning and evening messages | Built, tested. Not tried on a phone. |
 
 ## Admin panel (`apps/admin`)
 
@@ -68,7 +69,7 @@ Legend: **Built** = code exists and is wired into the app. **Tested** = automate
 | --- | --- |
 | Sign-in with second factor (TOTP) in Supabase mode; demo mode without a backend | Built |
 | Roles: super admin, admin, support, content editor, finance viewer, analyst | Built, tested |
-| Feature flags (on/off, rollout %, minimum version), including every module added in 0.2.0, 0.3.0 and 0.4.0 | Built, tested. The app applies rollout % once the backend is online. |
+| Feature flags (on/off, rollout %, minimum version), including every module added in 0.2.0, 0.3.0, 0.4.0 and 0.5.0 | Built, tested. The app applies rollout % once the backend is online. |
 | Plans and prices | Built |
 | Announcements (plain text, English/Urdu) | Built, tested. The app shows them once the backend is online. |
 | Admin users and audit log | Built, tested |

@@ -166,6 +166,8 @@ void main() {
       await tester.tap(find.text('Doodh'));
       await settle();
       expect(c.read(dailyBookProvider).requireValue.supplies.single.on(DateTime.now()), 2);
+      await tester.ensureVisible(find.text('Pay the plumber'));
+      await settle(2);
       await tester.tap(find.text('Pay the plumber'));
       await settle();
       expect((await tester.runAsync(() => (db.select(db.tasks)..where((t) => t.id.equals(task))).getSingle()))!.status, 'done');

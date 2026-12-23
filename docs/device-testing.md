@@ -74,3 +74,10 @@ None of these have been done yet. Use at least two phones: one recent (Android 1
 - [ ] Shopping: "Find online" opens Daraz and Google Shopping with the item name.
 - [ ] Voice: choose Urdu, close the app fully, reopen, and speak at once: Urdu is recognised the first time.
 - [ ] Rename a reminder: the notification shows the new name.
+
+## Added in 0.5.0
+- [ ] 0.5.0 installs over 0.4.0 without uninstalling, and data is kept.
+- [ ] Home: "Turn on" asks for notifications; the morning and evening messages arrive.
+- [ ] A task with a time gives a notification; "Done" on it finishes the task.
+- [ ] The microphone works every time from the home screen; with the internet off it says why it cannot hear.
+- [ ] Milk: mark, correct an old day, pay, and see the expense in Money.

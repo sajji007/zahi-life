@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.0 — 2026-12-23 (test build, not released)
+New
+- My day on the home screen: today's medicines, reminders, tasks, bills, deliveries and habits in one list, each finished with one tap, with a progress bar.
+- Daily household: milk, bread, water and other deliveries (came / did not come, monthly account, payment written to Money); house staff (days off, half days, salary, advances); electricity, gas and water meters (units since the last bill, speed, warning before a limit); what to cook today with a week plan and its shopping list.
+- Morning and evening messages: the plan of the day and a one-minute check at night. Off until turned on.
+- Quick add moved to the top of the home screen.
+- A task with a time gives a notification; "Done" on it finishes the task.
+- One new admin switch: daily.
+
+Fixed
+- Saving a new document waited forever and never saved.
+- Messages such as "enter an amount" were hidden behind the open form, so Save looked dead.
+- The microphone buttons on other screens worked only the first time.
+- Listening could stay stuck when nothing was heard or there was no internet; the reason is now shown.
+- Reminders made by voice never asked for notification permission, so nothing arrived.
+- A task saved without a date vanished from the planner; a task for "today" without a time was shown as late.
+- The first "+" in Location reminders opened a form that could not be saved without a place; it now asks for the place.
+- Dialogs for savings, instalments and weight closed without a word when the number was wrong.
+- Numbers typed on an Urdu keyboard (۱۲۳) were not accepted.
+- Long names in drop-down lists were drawn outside the form.
+
+Build
+- Tests now fill and save every main form, and an emulator walks through the first start, the daily messages and the milk record.
+
 ## 0.4.0 — 2026-12-22 (test build, not released)
 New
 - Medical records: reports, prescriptions, vaccines, visits and treatments for you and your family, with photos locked in Documents, a next-date reminder, and an emergency card (blood group, allergies, who to call).

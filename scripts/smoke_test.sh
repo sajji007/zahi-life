@@ -14,6 +14,8 @@ sleep 25; alive first-open; shot 1_first_open
 adb shell am force-stop "$pkg"; sleep 2
 adb shell am start -W -n "$pkg/.MainActivity"
 sleep 15; alive second-open; shot 2_second_open
+python3 "$(dirname "$0")/emulator_walk.py"; walk=$?
+alive walk; shot 9_end
 echo "--- flutter messages"; adb logcat -d -s flutter:* AndroidRuntime:E | tail -40
 pip install -q --break-system-packages pillow
 python3 - <<'P'
@@ -26,4 +28,5 @@ for f in sorted(glob.glob('smoke/*.png')):
     for i in range(0, len(d), 4000):
         print('SHOT', 'smoke_' + f.split('/')[-1], d[i:i + 4000])
 P
+[ "$walk" = 0 ] || { echo "WALK FAILED"; exit 1; }
 echo "SMOKE TEST PASSED"
