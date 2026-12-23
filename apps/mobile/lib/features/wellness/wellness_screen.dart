@@ -308,6 +308,7 @@ class _ReadingFormState extends ConsumerState<_ReadingForm> {
       ] else ...[
         num(_a, 'mg/dL'),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _ctx,
           decoration: InputDecoration(labelText: context.tr('When')),
           items: [

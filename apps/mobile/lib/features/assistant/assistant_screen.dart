@@ -416,6 +416,7 @@ class _CommandPreviewState extends ConsumerState<CommandPreview> {
       Text('“${widget.original}”', style: Theme.of(context).textTheme.bodySmall),
       const SizedBox(height: 8),
       DropdownButtonFormField<Intent>(
+        isExpanded: true,
         initialValue: d.intent,
         decoration: InputDecoration(labelText: context.tr('Type')),
         items: [
@@ -437,6 +438,7 @@ class _CommandPreviewState extends ConsumerState<CommandPreview> {
             for (final c in await ref.read(financeRepoProvider).categories(d.intent == Intent.addExpense ? 'expense' : 'income')) c.name
           ],
           builder: (c, names) => DropdownButtonFormField<String?>(
+            isExpanded: true,
             initialValue: names.contains(d.category) ? d.category : null,
             decoration: InputDecoration(labelText: c.tr('Category')),
             items: [
@@ -485,6 +487,7 @@ class _CommandPreviewState extends ConsumerState<CommandPreview> {
         ),
       if (d.intent == Intent.createLocationReminder) ...[
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: d.placeKind,
           decoration: InputDecoration(labelText: context.tr('Place')),
           items: [for (final k in placeKinds) DropdownMenuItem(value: k, child: Text(context.tr(placeKindLabels[k]!)))],

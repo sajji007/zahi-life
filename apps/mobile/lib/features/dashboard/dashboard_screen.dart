@@ -327,7 +327,7 @@ class _QuickActions extends ConsumerWidget {
     final actions = <(IconData, String, Color, VoidCallback)>[
       if (moduleOn(enabled, 'finance')) (Icons.remove, context.tr('Expense'), Brand.rose, () => showTransactionSheet(context, ref)),
       if (moduleOn(enabled, 'finance')) (Icons.add, context.tr('Income'), Brand.emerald, () => showTransactionSheet(context, ref, kind: 'income')),
-      if (moduleOn(enabled, 'tasks')) (Icons.add_task, context.tr('Task'), Brand.royalBlue, () => showTaskSheet(context, ref)),
+      if (moduleOn(enabled, 'tasks')) (Icons.add_task, context.tr('Task'), Brand.royalBlue, () => showTaskSheet(context, ref, due: Dates.startOfDay(DateTime.now()))),
       if (moduleOn(enabled, 'reminders')) (Icons.alarm_add, context.tr('Reminder'), Brand.orange, () => showReminderSheet(context, ref)),
       if (moduleOn(enabled, 'daily')) (Icons.local_drink_outlined, context.tr('Daily household'), Brand.sky, () => context.push('/more/daily')),
       if (moduleOn(enabled, 'shopping')) (Icons.add_shopping_cart, context.tr('Shopping'), Brand.pink, () => context.push('/more/shopping')),

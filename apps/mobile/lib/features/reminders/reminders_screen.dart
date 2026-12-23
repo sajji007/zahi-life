@@ -314,6 +314,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
       TextField(controller: _title, autofocus: r == null, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(labelText: context.tr('Remind me to'))),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         initialValue: _kind,
         decoration: InputDecoration(labelText: context.tr('Type')),
         items: [for (final e in reminderKinds.entries) DropdownMenuItem(value: e.key, child: Row(children: [Icon(e.value.$2, size: 20), const SizedBox(width: 8), Text(context.tr(e.value.$1))]))],

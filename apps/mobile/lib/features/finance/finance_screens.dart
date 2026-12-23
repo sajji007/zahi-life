@@ -290,6 +290,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         key: ValueKey('cat$_kind${_cats.length}'),
         initialValue: _category,
         decoration: InputDecoration(labelText: context.tr('Category')),
@@ -300,6 +301,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       StreamWidget<List<AccountRow>>(
         create: () => ref.read(financeRepoProvider).watchAccounts(),
         builder: (c, accounts) => DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: accounts.any((a) => a.id == _account) ? _account : null,
           decoration: InputDecoration(labelText: context.tr('Account')),
           items: [for (final a in accounts) DropdownMenuItem(value: a.id, child: Text(context.tr(a.name)))],
@@ -473,6 +475,7 @@ class _BudgetFormState extends ConsumerState<_BudgetForm> {
       FutureWidget<List<TxnCategoryRow>>(
         create: () => repo.categories('expense'),
         builder: (c, cats) => DropdownButtonFormField<String?>(
+          isExpanded: true,
           initialValue: _category,
           decoration: InputDecoration(labelText: context.tr('Category')),
           items: [
@@ -791,7 +794,7 @@ class BillsScreen extends ConsumerWidget {
                 for (final b in bills)
                   ListTile(
                     leading: Icon(b.status == 'paid' ? Icons.check_circle : Icons.receipt_outlined,
-                        color: b.status == 'paid' ? Brand.green : (b.dueAt.isBefore(DateTime.now()) ? Brand.danger : null)),
+                        color: b.status == 'paid' ? Brand.green : (b.dueAt.isBefore(Dates.startOfDay(DateTime.now())) ? Brand.danger : null)),
                     title: Text(b.name),
                     subtitle: Text(b.status == 'paid'
                         ? context.tr('Paid')
@@ -950,6 +953,7 @@ class SubscriptionsScreen extends ConsumerWidget {
             TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: c.tr('Amount'))),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: cycle,
               items: [
                 for (final k in ['weekly', 'monthly', 'yearly']) DropdownMenuItem(value: k, child: Text(c.tr(k[0].toUpperCase() + k.substring(1)))),
@@ -1018,6 +1022,7 @@ class AccountsScreen extends ConsumerWidget {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: name, decoration: InputDecoration(labelText: c.tr('Name (e.g. Meezan, JazzCash)'))),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: kind,
               items: [
                 for (final k in ['cash', 'bank', 'wallet', 'card', 'other']) DropdownMenuItem(value: k, child: Text(c.tr(k[0].toUpperCase() + k.substring(1)))),

@@ -342,6 +342,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       _text(context, _model, 'Make and model'),
       _text(context, _plate, 'Registration number'),
       DropdownButtonFormField<String?>(
+        isExpanded: true,
         initialValue: _fuel,
         decoration: InputDecoration(labelText: context.tr('Fuel')),
         items: [

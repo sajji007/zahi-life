@@ -247,6 +247,7 @@ Future<void> _addAppointment(BuildContext context, WidgetRef ref, HealthBook b) 
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (b.doctors.isNotEmpty)
               DropdownButtonFormField<String?>(
+                isExpanded: true,
                 initialValue: doctorId,
                 decoration: InputDecoration(labelText: c.tr('Doctor')),
                 items: [

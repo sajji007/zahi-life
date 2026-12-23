@@ -183,6 +183,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         Text(context.tr('Country and currency'), style: t.textTheme.headlineSmall),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _country,
           decoration: InputDecoration(labelText: context.tr('Country')),
           items: [for (final c in countryOptions) DropdownMenuItem(value: c.code, child: Text(c.name))],
@@ -193,6 +194,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           key: ValueKey(_currency),
           initialValue: _currency,
           decoration: InputDecoration(labelText: context.tr('Currency')),

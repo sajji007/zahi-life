@@ -24,6 +24,7 @@ class RecurrencePicker extends StatelessWidget {
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       DropdownButtonFormField<RecurrenceFreq>(
+        isExpanded: true,
         initialValue: value.freq,
         decoration: InputDecoration(labelText: context.tr('Repeat')),
         items: [for (final e in options.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],

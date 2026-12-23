@@ -4,6 +4,7 @@ import '../../core/dates.dart';
 import '../../core/recurrence.dart';
 import '../../database/app_database.dart';
 import '../habits/habits_repository.dart';
+import '../tasks/task_repository.dart';
 import 'daily_book.dart';
 
 enum AgendaKind { medicine, reminder, task, bill, supply, habit }
@@ -103,7 +104,7 @@ class AgendaRepository {
       for (final t in rows) {
         final done = t.status == 'done';
         items.add(AgendaItem(
-            kind: AgendaKind.task, id: t.id, title: t.title, at: t.dueAt, done: done, late: !done && t.dueAt != null && t.dueAt!.isBefore(n) && !_wholeDay(t.dueAt!, n)));
+            kind: AgendaKind.task, id: t.id, title: t.title, at: t.dueAt, done: done, late: !done && TaskRepository.isLate(t.dueAt, n)));
       }
     }
 
@@ -141,9 +142,6 @@ class AgendaRepository {
     });
     return DayAgenda(items);
   }
-
-  /// A task due "today" with no time is stored at midnight: not late yet.
-  static bool _wholeDay(DateTime due, DateTime now) => due.hour == 0 && due.minute == 0 && Dates.sameDay(due, now);
 
   /// What a day in the next week holds, for the morning message.
   Future<({int tasks, int reminders, List<String> bills})> counts(DateTime day, {bool Function(String module)? on}) async {

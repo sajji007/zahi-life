@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 
+import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/recurrence.dart';
 import '../finance/finance_repository.dart';
@@ -236,7 +237,7 @@ class CommandExecutor {
           await onRemindersChanged?.call();
         }, route: '/more/reminders');
       case Intent.addTask:
-        final id = await tasks.add(title: d.title.trim(), dueAt: d.when, recurrence: recurrenceFromKeyword(d.recurrence));
+        final id = await tasks.add(title: d.title.trim(), dueAt: d.when ?? Dates.startOfDay(DateTime.now()), recurrence: recurrenceFromKeyword(d.recurrence));
         if (d.when != null) await tasks.setReminder(id, true);
         return ExecutionResult('Task saved', undo: () => tasks.softDelete(id), route: '/planner');
       case Intent.addNote:

@@ -56,7 +56,16 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'planner_fab',
-        onPressed: () => showTaskSheet(context, ref, due: _calendar ? DateTime(_day.year, _day.month, _day.day, 18) : null),
+        onPressed: () async {
+          final now = DateTime.now();
+          final day = _calendar ? _day : now;
+          final saved = await showTaskSheet(context, ref, due: DateTime(day.year, day.month, day.day, _calendar ? 18 : 0));
+          if (saved == null || _calendar || !mounted) return;
+          // Always show the list that holds the task just written.
+          final today = saved.due != null && Dates.sameDay(saved.due!, now);
+          final visible = _filter == TaskFilter.all || (_filter == TaskFilter.today && today);
+          if (!visible) setState(() => _filter = today ? TaskFilter.today : TaskFilter.all);
+        },
         icon: const Icon(Icons.add),
         label: Text(context.tr('Add task')),
       ),
@@ -202,7 +211,7 @@ class TaskTile extends ConsumerWidget {
     final repo = ref.watch(taskRepoProvider);
     final f = ref.watch(fmtProvider);
     final done = task.status == 'done';
-    final overdue = !done && task.dueAt != null && task.dueAt!.isBefore(DateTime.now());
+    final overdue = !done && TaskRepository.isLate(task.dueAt, DateTime.now());
     final rule = RecurrenceRule.decode(task.recurrence);
     return Dismissible(
       key: ValueKey('task-${task.id}'),
@@ -246,8 +255,8 @@ class TaskTile extends ConsumerWidget {
   }
 }
 
-Future<void> showTaskSheet(BuildContext context, WidgetRef ref, {TaskRow? existing, DateTime? due}) =>
-    showFormSheet(context, (c) => _TaskForm(existing: existing, due: due));
+Future<({DateTime? due})?> showTaskSheet(BuildContext context, WidgetRef ref, {TaskRow? existing, DateTime? due}) =>
+    showFormSheet<({DateTime? due})>(context, (c) => _TaskForm(existing: existing, due: due));
 
 class _TaskForm extends ConsumerStatefulWidget {
   const _TaskForm({this.existing, this.due});
@@ -315,7 +324,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       }
       if (_remind && _due != null) await ref.read(notificationServiceProvider).requestPermission();
       await repo.setReminder(id!, _remind);
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, (due: _due));
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
@@ -349,7 +358,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.event),
-        title: Text(_due == null ? context.tr('No due date') : f.dateTime(_due!)),
+        title: Text(_due == null ? context.tr('No due date') : (_due!.hour == 0 && _due!.minute == 0 ? f.date(_due!) : f.dateTime(_due!))),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           if (_due != null) IconButton(tooltip: context.tr('Clear'), onPressed: () => setState(() => _due = null), icon: const Icon(Icons.close)),
           TextButton(
@@ -360,13 +369,13 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
               child: Text(context.tr('Set'))),
         ]),
       ),
-      if (_due != null)
+      if (TaskRepository.reminderTime(_due) case final at? when at.isAfter(DateTime.now()))
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           secondary: const Icon(Icons.notifications_active_outlined),
           value: _remind,
           onChanged: (v) => setState(() => _remind = v),
-          title: Text(context.tr('Remind me at this time')),
+          title: Text(context.tr('Remind me at {time}', {'time': f.time(at)})),
         ),
       Text(context.tr('Priority'), style: Theme.of(context).textTheme.labelLarge),
       const SizedBox(height: 4),
@@ -379,6 +388,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       StreamWidget<List<TaskCategoryRow>>(
         create: repo.watchCategories,
         builder: (c, cats) => DropdownButtonFormField<String?>(
+          isExpanded: true,
           initialValue: cats.any((x) => x.id == _category) ? _category : null,
           decoration: InputDecoration(labelText: context.tr('List')),
           items: [

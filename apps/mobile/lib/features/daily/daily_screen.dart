@@ -392,12 +392,12 @@ class _SupplyScreenState extends ConsumerState<SupplyScreen> {
           ]),
         ),
         SectionCard(
-          title: context.tr('Account'),
+          title: context.tr('Account of the month'),
           icon: Icons.receipt_long_outlined,
           accent: Brand.emerald,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              _Fact(context.tr('Total'), amountText(context, s.monthQty(ym), s.unit)),
+              _Fact(context.tr('Total quantity'), amountText(context, s.monthQty(ym), s.unit)),
               _Fact(context.tr('Days came'), '${s.daysCame(ym)}'),
               _Fact(context.tr('Days off'), '${s.daysOff(ym)}'),
             ]),
@@ -433,7 +433,7 @@ class _SupplyScreenState extends ConsumerState<SupplyScreen> {
                 onPressed: () => SharePlus.instance.share(ShareParams(
                     text: [
                   '${s.name} · ${fmt.month(m)}',
-                  '${context.tr('Total')}: ${amountText(context, s.monthQty(ym), s.unit)}',
+                  '${context.tr('Total quantity')}: ${amountText(context, s.monthQty(ym), s.unit)}',
                   '${context.tr('Days off')}: ${s.daysOff(ym)}',
                   '${context.tr('Bill')}: ${fmt.money(s.monthMinor(ym))}',
                   '${context.tr('Paid')}: ${fmt.money(s.paidFor(ym))}',

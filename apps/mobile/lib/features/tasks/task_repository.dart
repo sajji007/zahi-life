@@ -24,13 +24,19 @@ class TaskRepository {
         ..limit(1))
       .getSingleOrNull();
 
+  /// A task for "today" without a time is not late before the day is over.
+  static bool isLate(DateTime? due, DateTime now) =>
+      due != null && due.isBefore(now) && !(due.hour == 0 && due.minute == 0 && Dates.sameDay(due, now));
+
+  static DateTime? reminderTime(DateTime? due) =>
+      due != null && due.hour == 0 && due.minute == 0 ? DateTime(due.year, due.month, due.day, 9) : due;
+
   /// Turns the notification for [taskId] on or off to match its due time.
   /// A task due "today" without a time is reminded at 9 in the morning.
   Future<void> setReminder(String taskId, bool on) async {
     final t = await (db.select(db.tasks)..where((x) => x.id.equals(taskId))).getSingleOrNull();
     final old = await reminderFor(taskId);
-    final due = t?.dueAt;
-    final at = due == null ? null : (due.hour == 0 && due.minute == 0 ? DateTime(due.year, due.month, due.day, 9) : due);
+    final at = reminderTime(t?.dueAt);
     if (t == null || !on || at == null || !at.isAfter(DateTime.now())) {
       if (old != null) await _reminders.softDelete(old.id);
     } else if (old != null) {
@@ -136,7 +142,7 @@ class TaskRepository {
       case TaskFilter.upcoming:
         q.where((t) => t.status.equals('open') & t.isArchived.equals(false) & t.dueAt.isBiggerOrEqualValue(eod));
       case TaskFilter.overdue:
-        q.where((t) => t.status.equals('open') & t.isArchived.equals(false) & t.dueAt.isSmallerThanValue(n));
+        q.where((t) => t.status.equals('open') & t.isArchived.equals(false) & t.dueAt.isSmallerThanValue(n) & t.dueAt.equals(sod).not());
       case TaskFilter.all:
         q.where((t) => t.status.equals('open') & t.isArchived.equals(false));
       case TaskFilter.completed:

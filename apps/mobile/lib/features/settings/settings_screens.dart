@@ -141,6 +141,7 @@ class LanguageSettings extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: countryOptions.any((c) => c.code == s.country) ? s.country : null,
           decoration: InputDecoration(labelText: context.tr('Country')),
           items: [for (final c in countryOptions) DropdownMenuItem(value: c.code, child: Text(c.name))],
@@ -150,6 +151,7 @@ class LanguageSettings extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: currencyOptions.contains(s.currency) ? s.currency : null,
           decoration: InputDecoration(labelText: context.tr('Default currency')),
           items: [for (final c in currencyOptions) DropdownMenuItem(value: c, child: Text(c))],

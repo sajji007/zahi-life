@@ -338,6 +338,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
       ),
       const SizedBox(height: 8),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         initialValue: _category,
         decoration: InputDecoration(labelText: context.tr('Category')),
         items: [for (final e in documentCategories.entries) DropdownMenuItem(value: e.key, child: Text(context.tr(e.value)))],
@@ -349,6 +350,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
         builder: (c, members) => members.isEmpty
             ? const SizedBox.shrink()
             : DropdownButtonFormField<String?>(
+                isExpanded: true,
                 initialValue: members.any((m) => m.id == _member) ? _member : null,
                 decoration: InputDecoration(labelText: c.tr('Belongs to')),
                 items: [

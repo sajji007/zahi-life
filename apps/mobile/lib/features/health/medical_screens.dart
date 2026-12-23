@@ -324,6 +324,7 @@ class _PersonFormState extends ConsumerState<_PersonForm> {
       TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: context.tr('Name'))),
       gap,
       DropdownButtonFormField<String?>(
+        isExpanded: true,
         initialValue: _blood,
         decoration: InputDecoration(labelText: context.tr('Blood group')),
         items: [
@@ -460,6 +461,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       Text(_r == null ? context.tr('Add record') : context.tr('Edit record'), style: Theme.of(context).textTheme.titleLarge),
       gap,
       DropdownButtonFormField<String>(
+        isExpanded: true,
         initialValue: _type,
         decoration: InputDecoration(labelText: context.tr('Type')),
         items: [for (final k in medicalTypes) DropdownMenuItem(value: k, child: Text(medicalTypeLabel(context.tr, k)))],
@@ -470,6 +472,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       gap,
       if (doctors.isNotEmpty) ...[
         DropdownButtonFormField<String?>(
+          isExpanded: true,
           initialValue: doctors.any((d) => d.id == _doctor) ? _doctor : null,
           decoration: InputDecoration(labelText: context.tr('Doctor')),
           items: [

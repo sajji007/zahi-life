@@ -135,7 +135,11 @@ class _PlacesScreenState extends ConsumerState<PlacesScreen> with WidgetsBinding
           builder: (c) => FloatingActionButton(
             tooltip: c.tr('Add'),
             onPressed: () async {
-              if (DefaultTabController.of(c).index == 1) {
+              // A reminder needs a place, so the first "+" asks for the place.
+              final places = await repo.watchPlaces().first;
+              if (!c.mounted) return;
+              if (places.isEmpty || DefaultTabController.of(c).index == 1) {
+                DefaultTabController.of(c).animateTo(1);
                 await showFormSheet(c, (_) => const PlaceForm());
               } else {
                 await showFormSheet(c, (_) => const GeofenceForm());
@@ -321,6 +325,7 @@ class _PlaceFormState extends ConsumerState<PlaceForm> {
         Text(widget.existing == null ? context.tr('Save a place') : context.tr('Edit place'), style: Theme.of(context).textTheme.titleLarge),
         TextField(controller: _name, decoration: InputDecoration(labelText: context.tr('Name'))),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _kind,
           decoration: InputDecoration(labelText: context.tr('Type')),
           items: [for (final e in placeKindNames.entries) DropdownMenuItem(value: e.key, child: Text(context.tr(e.value)))],
@@ -426,6 +431,7 @@ class _GeofenceFormState extends ConsumerState<GeofenceForm> {
         builder: (c, places) => places.isEmpty
             ? Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(c.tr('Save a place first on the Places tab.')))
             : DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _placeId,
                 decoration: InputDecoration(labelText: c.tr('Place')),
                 items: [for (final p in places) DropdownMenuItem(value: p.id, child: Text(p.name))],
@@ -475,6 +481,7 @@ class _GeofenceFormState extends ConsumerState<GeofenceForm> {
       ),
       SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.tr('Only once')), value: _oneTime, onChanged: (v) => setState(() => _oneTime = v)),
       DropdownButtonFormField<int>(
+        isExpanded: true,
         initialValue: _cooldown,
         decoration: InputDecoration(labelText: context.tr('Wait before reminding again')),
         items: [
