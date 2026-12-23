@@ -22,6 +22,8 @@ jobs:
           flutter pub get
           bash ../../scripts/fetch_quran.sh
           mkdir -p ~/.gradle/init.d && cp ../../.github/gradle/central-mirror.gradle ~/.gradle/init.d/
+          # The emulator's software graphics stop on the new renderer; phones keep it.
+          sed -i 's#</application>#<meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false"/></application>#' android/app/src/main/AndroidManifest.xml
           flutter build apk --release --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-release.apk /tmp/emulator.apk
           (cd android && ./gradlew --stop) || true
@@ -30,6 +32,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: x64apk, path: /tmp/emulator.apk}
       - name: Open the app on an emulator
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

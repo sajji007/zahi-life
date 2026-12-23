@@ -2,6 +2,8 @@
 # Installs an APK on the running emulator, opens it twice and fails if it
 # crashes. Saves pictures in smoke/ and prints small copies in the log.
 set -uo pipefail
+# Never wait forever on an emulator that has stopped.
+adb() { timeout 90 "$(type -P adb)" "$@"; }
 apk="$1"
 pkg=pk.zahi.zahi_life
 mkdir -p smoke
@@ -15,8 +17,8 @@ adb shell am force-stop "$pkg"; sleep 2
 adb shell am start -W -n "$pkg/.MainActivity"
 sleep 15; alive second-open; shot 2_second_open
 timeout 600 python3 "$(dirname "$0")/emulator_walk.py"; walk=$?
-if timeout 20 adb get-state > /dev/null 2>&1; then alive walk; shot 9_end; else echo "EMULATOR IS GONE"; sudo dmesg | tail -15; free -m; fi
-echo "--- flutter messages"; timeout 20 adb logcat -d -s flutter:* AndroidRuntime:E | tail -40
+if adb get-state > /dev/null 2>&1; then alive walk; shot 9_end; else echo "EMULATOR IS GONE"; sudo dmesg | tail -15; free -m; fi
+echo "--- flutter messages"; adb logcat -d -s flutter:* AndroidRuntime:E | tail -40
 pip install -q --break-system-packages pillow
 python3 - <<'P'
 import base64, glob, io
