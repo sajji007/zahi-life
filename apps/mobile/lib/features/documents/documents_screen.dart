@@ -386,7 +386,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
                 if (_title.text.trim().isEmpty) return showSnack(context, context.tr('Please enter a title.'));
                 final repo = ref.read(documentsRepoProvider);
                 if (d == null) {
-                  final limits = await ref.read(planLimitsProvider.future);
+                  final limits = await readPlanLimits(ref);
                   final count = (await repo.watch().first).length;
                   if (!limits.canAddDocument(count)) {
                     if (context.mounted) {
@@ -396,6 +396,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
                     return;
                   }
                 }
+                if (!mounted) return;
                 setState(() => _saving = true);
                 try {
                   if (d == null) {
@@ -426,10 +427,10 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
                   if (context.mounted) Navigator.pop(context);
                 } on DocumentTooLarge {
                   if (context.mounted) showSnack(context, context.tr('This file is larger than 25 MB.'));
-                  setState(() => _saving = false);
+                  if (mounted) setState(() => _saving = false);
                 } catch (e) {
                   if (context.mounted) showError(context, e);
-                  setState(() => _saving = false);
+                  if (mounted) setState(() => _saving = false);
                 }
               },
         child: Text(context.tr('Save')),

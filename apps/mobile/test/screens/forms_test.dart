@@ -163,8 +163,6 @@ void main() {
       expect(find.text('0 of 2 done'), findsOneWidget);
       await tester.ensureVisible(find.text('Doodh'));
       await settle(2);
-      await tester.drag(find.text('Doodh'), const Offset(0, -200));
-      await settle(2);
       await tester.tap(find.text('Doodh'));
       await settle();
       expect(c.read(dailyBookProvider).requireValue.supplies.single.on(DateTime.now()), 2);

@@ -115,3 +115,12 @@ final planLimitsProvider = FutureProvider<PlanLimits>((ref) async {
   final flags = await ref.watch(flagsProvider.future);
   return PlanLimits(plan, billingOn: flags.billing);
 });
+
+/// The limits right now, for a button press. Awaiting [planLimitsProvider]
+/// here would never finish when no screen is watching it: its stream is
+/// paused until then.
+Future<PlanLimits> readPlanLimits(WidgetRef ref) async {
+  final rows = await ref.read(billingServiceProvider).watchEntitlements().first;
+  final flags = await ref.read(flagsProvider.future);
+  return PlanLimits(PlanLimits.resolve(rows), billingOn: flags.billing);
+}
