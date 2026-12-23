@@ -391,7 +391,7 @@ class DailyBook {
         if (j['meals'] is Map)
           for (final e in (j['meals'] as Map).entries)
             if (e.key is String && _dayRe.hasMatch(e.key as String))
-              if (_str(e.value) case final v?) e.key as String: v,
+              e.key as String: ?_str(e.value),
       },
       dishes: l('dishes', Dish.fromJson),
     );

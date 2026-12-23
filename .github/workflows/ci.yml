@@ -48,6 +48,21 @@ jobs:
           path: shots
           retention-days: 14
           if-no-files-found: ignore
+      - name: TEMP show pictures
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p shots && cd shots
+          pip install -q --break-system-packages pillow
+          python3 - <<'P'
+          import base64,io,glob,os
+          from PIL import Image
+          for f in sorted(glob.glob('*_home.png')+glob.glob('*daily*.png')+glob.glob('ur_planner.png')):
+              im=Image.open(f).convert('RGB'); w=330
+              im=im.resize((w,int(im.height*w/im.width)),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=62)
+              d=base64.b64encode(b.getvalue()).decode()
+              for i in range(0,len(d),4000): print('SHOT',f,d[i:i+4000])
+          P
       - name: Check Urdu translations cover every screen string
         run: python3 ../../scripts/extract_strings.py --check assets/l10n/ur.json
       - name: Use Google's copy of Maven Central first (avoids rate limits)

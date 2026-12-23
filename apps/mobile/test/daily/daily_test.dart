@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zahi_life/app/app_settings.dart';
+import 'package:zahi_life/app/bootstrap.dart';
 import 'package:zahi_life/app/providers.dart';
 import 'package:zahi_life/core/dates.dart';
 import 'package:zahi_life/core/digits.dart';
@@ -15,7 +16,6 @@ import 'package:zahi_life/features/daily/day_agenda.dart';
 import 'package:zahi_life/features/daily/day_messages.dart';
 import 'package:zahi_life/features/daily/dishes.dart';
 import 'package:zahi_life/features/islam/prayer_alerts.dart';
-import 'package:zahi_life/features/reminders/reminder_actions.dart';
 import 'package:zahi_life/features/reminders/reminder_repository.dart';
 import 'package:zahi_life/features/tasks/task_repository.dart';
 import 'package:zahi_life/services/speech_service.dart';
@@ -170,7 +170,7 @@ void main() {
     test('a repeating task passes its reminder to the next one', () async {
       final repo = TaskRepository(db);
       final due = DateTime.now().add(const Duration(hours: 5));
-      final id = await repo.add(title: 'Plants', dueAt: due, recurrence: RecurrenceRule(freq: RecurFreq.daily).encode());
+      final id = await repo.add(title: 'Plants', dueAt: due, recurrence: const RecurrenceRule(freq: RecurrenceFreq.daily));
       await repo.setReminder(id, true);
       final next = await repo.complete(id);
       expect(next, isNotNull);
@@ -183,7 +183,7 @@ void main() {
       final id = await repo.add(title: 'Fee', dueAt: due);
       await repo.setReminder(id, true);
       final r = (await repo.reminderFor(id))!;
-      await ReminderActionHandler(db).apply('done', 'rem|${r.id}|${r.startAt.millisecondsSinceEpoch}');
+      await c.read(reminderActionHandlerProvider).apply('done', 'rem|${r.id}|${r.startAt.millisecondsSinceEpoch}');
       final t = await (db.select(db.tasks)..where((x) => x.id.equals(id))).getSingle();
       expect(t.status, 'done');
     });
@@ -191,7 +191,7 @@ void main() {
     test('my day gathers every module once', () async {
       final now = DateTime(2026, 12, 23, 14);
       final reminders = ReminderRepository(db);
-      final med = await reminders.create(title: 'Panadol', startAt: DateTime(2026, 12, 20, 9), kind: 'medication', recurrence: RecurrenceRule(freq: RecurFreq.daily));
+      final med = await reminders.create(title: 'Panadol', startAt: DateTime(2026, 12, 20, 9), kind: 'medication', recurrence: const RecurrenceRule(freq: RecurrenceFreq.daily));
       await db.customStatement("update reminders set created_at = ${DateTime(2026, 12, 20, 8).millisecondsSinceEpoch ~/ 1000}");
       final tasks = TaskRepository(db);
       await tasks.add(title: 'Old', dueAt: DateTime(2026, 12, 21, 10));
@@ -205,7 +205,7 @@ void main() {
       expect(day.items[1].late, isFalse);
       expect(day.items[2].late, isTrue);
       expect(day.done, 1);
-      await ReminderActionHandler(db).apply('taken', day.items[2].payload);
+      await c.read(reminderActionHandlerProvider).apply('taken', day.items[2].payload);
       final after = await repo.load(book, now: now);
       expect(after.items.firstWhere((i) => i.id == med).done, isTrue);
       expect((await repo.load(book, now: now, on: (m) => m == 'daily')).items.single.title, 'Milk');
