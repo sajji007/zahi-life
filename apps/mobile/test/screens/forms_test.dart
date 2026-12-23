@@ -38,6 +38,9 @@ final _forms = <Form>[
 ];
 
 void main() {
+  setUp(() => WidgetController.hitTestWarningShouldBeFatal = true);
+  tearDown(() => WidgetController.hitTestWarningShouldBeFatal = false);
+
   testWidgets('every form says what is missing, then saves', (tester) async {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(800, 1800);
@@ -89,7 +92,11 @@ void main() {
           // Let the message at the top go away before pressing again.
           await settle();
           await tester.pump(const Duration(seconds: 4));
+          // With the keyboard open, Save must still be the thing that is pressed.
+          tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+          await settle(3);
           await press(save);
+          tester.view.resetViewInsets();
           await settle();
           expect(find.textContaining(f.shows), findsWidgets, reason: 'new entry on the screen');
           expect(find.byType(BottomSheet), findsNothing, reason: 'form closed');

@@ -153,7 +153,8 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       body: shell,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: shell.currentIndex == 2
+      // Hidden while typing, or the keyboard lifts it over the page's buttons.
+      floatingActionButton: shell.currentIndex == 2 || MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : FloatingActionButton(
               heroTag: 'voice',

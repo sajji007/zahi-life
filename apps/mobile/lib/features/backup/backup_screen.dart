@@ -424,6 +424,7 @@ class _DriveBackupCardState extends ConsumerState<_DriveBackupCard> {
     if (files.isEmpty) return showSnack(context, context.tr('No backup found on Google Drive yet.'));
     final fmt = ref.read(fmtProvider);
     final pick = await showModalBottomSheet<DriveFile>(
+      useRootNavigator: true,
       context: context,
       builder: (c) => SafeArea(
         child: ListView(shrinkWrap: true, children: [

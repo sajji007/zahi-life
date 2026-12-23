@@ -160,6 +160,7 @@ class HabitTile extends ConsumerWidget {
     final h = status.habit;
     final repo = ref.read(habitsRepoProvider);
     final choice = await showModalBottomSheet<String>(
+      useRootNavigator: true,
       context: context,
       showDragHandle: true,
       builder: (c) => SafeArea(

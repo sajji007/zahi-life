@@ -11,6 +11,7 @@ New
 
 Fixed
 - Saving a new document waited forever and never saved.
+- With the keyboard open, the microphone button sat on top of Save in forms, so pressing Save opened the microphone.
 - Messages such as "enter an amount" were hidden behind the open form, so Save looked dead.
 - The microphone buttons on other screens worked only the first time.
 - Listening could stay stuck when nothing was heard or there was no internet; the reason is now shown.

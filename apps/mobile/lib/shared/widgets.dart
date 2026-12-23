@@ -440,6 +440,8 @@ class _FutureWidgetState<T> extends State<FutureWidget<T>> {
 /// Bottom-sheet scaffold used by add/edit forms.
 Future<T?> showFormSheet<T>(BuildContext context, Widget Function(BuildContext) builder) => showModalBottomSheet<T>(
   context: context,
+  // Above the bottom bar: its microphone button covered Save when the keyboard was open.
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,

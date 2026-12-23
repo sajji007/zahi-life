@@ -87,6 +87,7 @@ class _IslamScreenState extends ConsumerState<IslamScreen> {
             tooltip: context.tr('Prayer settings'),
             icon: const Icon(Icons.tune),
             onPressed: () => showModalBottomSheet<void>(
+              useRootNavigator: true,
               context: context,
               isScrollControlled: true,
               showDragHandle: true,
